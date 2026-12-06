@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Έλεγχος τοπικής αναγνώρισης φωνής</title>
+<style>
+body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#eef1f6;color:#111}
+main{max-width:720px;margin:auto;padding:10px}
+.card{background:#fff;border:1px solid #ccd5e3;border-radius:8px;padding:12px;margin:0 0 12px}
+h1{font-size:19px;color:#14325c;margin:4px 0}h2{font-size:17px;color:#14325c;margin:0 0 6px}
+button{font:600 15px system-ui;padding:10px 14px;margin:3px 3px 3px 0;border-radius:6px;border:1px solid #14325c;background:#fff;color:#14325c}
+button.pri{background:#14325c;color:#fff}
+pre{white-space:pre-wrap;font:14px/1.4 ui-monospace,monospace;margin:8px 0}
+.txt{font-size:20px;min-height:60px;border:1px dashed #8d9bb3;border-radius:6px;padding:8px}
+.msg{font-size:13px;color:#2a4060}
+</style></head><body><main>
+<h1>Έλεγχος τοπικής αναγνώρισης φωνής</h1>
+<p class="msg">Χρησιμοποιήστε μόνο ψεύτικα στοιχεία. Η δοκιμή υπαγόρευσης αρνείται να ξεκινήσει αν δεν μπορεί να τρέξει τοπικά, ώστε ο ήχος να μην φύγει ποτέ από το κινητό. Ανοίξτε τη σελίδα από https (π.χ. pages.dev), όχι ως αρχείο.</p>
+<div class="card"><h2>Συσκευή</h2><pre id="dev"></pre></div>
+<div class="card"><h2>Φωνή μέσα στη συσκευή (Chrome)</h2>
+<button onclick="chk()">1. Έλεγχος ελληνικών</button>
+<button onclick="inst()">2. Εγκατάσταση πακέτου</button>
+<button class="pri" onclick="dic()">3. Δοκιμή υπαγόρευσης</button>
+<button onclick="stp()">Στοπ</button>
+<pre id="st"></pre><div class="txt" id="txt"></div></div>
+<div class="card"><h2>Τι να πείτε στο βήμα 3</h2>
+<p>Επώνυμο Παπαδόπουλος. Όνομα Γεώργιος. Πινακίδα Ιώτα Νι Έψιλον τέσσερα πέντε δύο ένα. Ταυτότητα Άλφα Έψιλον ένα δύο τρία τέσσερα πέντε έξι. Διατάραξη από το κατάστημα Σαρκ, ουδείς ουδέν.</p>
+<p class="msg">Δοκιμάστε και με το κινητό σε λειτουργία πτήσης. Αν γράφει, είναι τοπικό.</p></div>
+<div class="card"><button onclick="cp()">Αντιγραφή αναφοράς</button><pre id="rep"></pre></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),R=[];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LOC=!!SR&&('processLocally' in SR.prototype);
+function log(t){R.push(t);$('#rep').textContent=R.join('\n')}
+function st(t){$('#st').textContent=t;log(t)}
+const m=navigator.userAgent.match(/Chrome\/(\d+)/);
+const dev=['Chrome: '+(m?m[1]:'δεν βρέθηκε'),'Ασφαλές περιβάλλον (https): '+(isSecureContext?'ναι':'ΟΧΙ'),'SpeechRecognition: '+(SR?'ναι':'ΟΧΙ'),'Τοπική λειτουργία (processLocally): '+(LOC?'ναι':'ΟΧΙ'),'Έλεγχος/εγκατάσταση πακέτου: '+(SR&&SR.available&&SR.install?'ναι':'ΟΧΙ'),'Μνήμη συσκευής (GB, περίπου): '+(navigator.deviceMemory||'άγνωστη'),'Πυρήνες: '+navigator.hardwareConcurrency,'WebGPU: '+(navigator.gpu?'ναι':'ΟΧΙ')];
+$('#dev').textContent=dev.join('\n');dev.forEach(x=>R.push(x));$('#rep').textContent=R.join('\n');
+async function chk(){
+ if(!SR||!SR.available){st('Δεν υπάρχει η δυνατότητα ελέγχου πακέτου σε αυτό το Chrome.');return}
+ try{st('el-GR τοπικά: '+await SR.available({langs:['el-GR'],processLocally:true}))}catch(e){st('Σφάλμα ελέγχου: '+e)}
+}
+async function inst(){
+ if(!SR||!SR.install){st('Δεν υπάρχει εγκατάσταση πακέτου σε αυτό το Chrome.');return}
+ st('Λήψη πακέτου...');
+ try{st('Εγκατάσταση el-GR: '+(await SR.install({langs:['el-GR'],processLocally:true})?'επιτυχής':'απέτυχε'))}catch(e){st('Σφάλμα εγκατάστασης: '+e)}
+}
+let rc;
+function dic(){
+ if(!LOC){st('ΑΡΝΗΣΗ: δεν υποστηρίζεται τοπική λειτουργία. Η υπαγόρευση θα έστελνε τον ήχο σε διακομιστή, γι'+"'"+' αυτό δεν ξεκινά.');return}
+ rc=new SR();rc.lang='el-GR';rc.processLocally=true;rc.continuous=true;rc.interimResults=true;
+ rc.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';$('#txt').textContent=t};
+ rc.onerror=e=>st('Σφάλμα: '+e.error+'. Αν είναι service-not-allowed ή language-not-supported, δεν υπάρχει τοπικό πακέτο ελληνικών.');
+ rc.onstart=()=>st('Ακούω ΤΟΠΙΚΑ. Μιλήστε.');
+ rc.onend=()=>st('Τέλος.');
+ try{rc.start()}catch(e){st('Σφάλμα: '+e)}
+}
+function stp(){if(rc)rc.stop()}
+function cp(){const t=R.join('\n');if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>st('Η αναφορά αντιγράφηκε.'),()=>st('Η αντιγραφή απέτυχε, επιλέξτε το κείμενο με το χέρι.'));else st('Επιλέξτε το κείμενο με το χέρι.')}
+</script></body></html>
