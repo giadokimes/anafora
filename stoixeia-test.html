@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Δοκιμή εισαγωγής στοιχείων</title>
+<style>
+:root{--b:#14325c;--l:#ccd5e3}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#eef1f6;color:#111}
+main{max-width:720px;margin:auto;padding:10px}
+.card{background:#fff;border:1px solid var(--l);border-radius:8px;padding:12px;margin:0 0 12px}
+h1{font-size:19px;color:var(--b);margin:4px 0}h2{font-size:17px;color:var(--b);margin:0 0 6px}
+label{display:block;font-size:13px;color:#445;margin:6px 0 0}
+input[type=text],input:not([type]),textarea{width:100%;padding:9px;border:1px solid #8d9bb3;border-radius:6px;font:16px system-ui;margin-top:2px}
+textarea{min-height:140px;font-size:18px}
+button{font:600 15px system-ui;padding:10px 14px;border-radius:6px;border:1px solid var(--b);background:#fff;color:var(--b)}
+button.pri{background:var(--b);color:#fff}button:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:6px 10px;font-size:13px}
+.msg{font-size:13px;color:#2a4060}
+.fld{border-top:1px solid var(--l);padding:6px 0}
+small{display:block;color:#667;font-size:12px}
+.e{color:#b00020;font-size:13px;font-weight:600}.w{color:#8a5a00;font-size:13px}
+.big{margin:6px 0}.ch{display:inline-block;text-align:center;margin:2px 3px;min-width:22px}
+.ch b{display:block;font:700 30px/1 system-ui}.ch i{display:block;font-size:10px;color:#556;font-style:normal}
+.sp{display:inline-block;width:16px}
+label.cbx{display:flex;gap:8px;align-items:center;font-size:15px;color:#000}
+input[type=checkbox]{width:22px;height:22px}
+</style></head><body><main>
+<h1>Στοιχεία προσώπου και οχήματος (δοκιμή)</h1>
+<p class="msg">Δοκιμάστε με ψεύτικα στοιχεία. Τίποτα δεν στέλνεται και τίποτα δεν αποθηκεύεται πέρα από αυτή τη σελίδα.</p>
+<div class="card"><h2>Υπαγόρευση</h2>
+<textarea id="raw" autocomplete="off" placeholder="π.χ. επώνυμο ... όνομα ... ταυτότητα άλφα έψιλον ένα δύο τρία τέσσερα πέντε έξι πινακίδα ιώτα νι έψιλον τέσσερα πέντε δύο ένα μάρκα ... χρώμα ..."></textarea>
+<div class="chips" id="kw"></div>
+<button class="pri" onclick="run()">Ανάλυση</button><p class="msg" id="info"></p></div>
+<div id="out"></div><div id="lst"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const B=c=>c.length>1?c:c.normalize('NFD')[0];
+const N=s=>[...s].map(B).join('').toLowerCase().replace(/ς/g,'σ');
+const UP=s=>[...s].map(B).join('').toUpperCase();
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NM={Α:'Άλφα',Β:'Βήτα',Γ:'Γάμμα',Δ:'Δέλτα',Ε:'Έψιλον',Ζ:'Ζήτα',Η:'Ήτα',Θ:'Θήτα',Ι:'Ιώτα',Κ:'Κάπα',Λ:'Λάμδα',Μ:'Μι',Ν:'Νι',Ξ:'Ξι',Ο:'Όμικρον',Π:'Πι',Ρ:'Ρο',Σ:'Σίγμα',Τ:'Ταυ',Υ:'Ύψιλον',Φ:'Φι',Χ:'Χι',Ψ:'Ψι',Ω:'Ωμέγα'};
+const LN={};for(const k in NM)LN[N(NM[k])]=k;Object.assign(LN,{'μυ':'Μ','νυ':'Ν','λαμβδα':'Λ','καππα':'Κ'});
+const DW={μηδεν:0,ενα:1,ενας:1,μια:1,δυο:2,τρια:3,τρεις:3,τεσσερα:4,τεσσερις:4,πεντε:5,εξι:6,εφτα:7,επτα:7,οκτω:8,οχτω:8,εννια:9,εννεα:9};
+const LAT={A:'Α',B:'Β',E:'Ε',Z:'Ζ',H:'Η',I:'Ι',K:'Κ',M:'Μ',N:'Ν',O:'Ο',P:'Ρ',T:'Τ',Y:'Υ',X:'Χ'};
+const PL='ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ';
+const BR=['ΤΟΓΙΟΤΑ','ΟΠΕΛ','ΦΙΑΤ','ΦΟΡΝΤ','ΦΟΛΚΣΒΑΓΚΕΝ','ΡΕΝΟ','ΠΕΖΟ','ΣΙΤΡΟΕΝ','ΝΙΣΑΝ','ΧΟΝΤΑ','ΜΑΖΝΤΑ','ΣΟΥΖΟΥΚΙ','ΧΙΟΥΝΤΑΙ','ΚΙΑ','ΣΚΟΝΤΑ','ΣΕΑΤ','ΜΕΡΣΕΝΤΕΣ','ΜΠΙ ΕΜ ΝΤΑΜΠΛΙΟΥ','ΑΟΥΝΤΙ','ΒΟΛΒΟ','ΜΙΤΣΟΥΜΠΙΣΙ','ΣΟΥΜΠΑΡΟΥ','ΤΖΙΠ','ΝΤΑΤΣΙΑ','ΜΙΝΙ','ΝΤΑΙΧΑΤΣΟΥ','ΓΙΑΜΑΧΑ','ΚΑΟΥΑΣΑΚΙ','ΠΙΑΤΖΙΟ','ΛΑΝΤΑ'];
+const CL=['ΛΕΥΚΟ','ΜΑΥΡΟ','ΓΚΡΙ','ΑΣΗΜΙ','ΜΠΛΕ','ΚΟΚΚΙΝΟ','ΠΡΑΣΙΝΟ','ΚΙΤΡΙΝΟ','ΚΑΦΕ','ΠΟΡΤΟΚΑΛΙ','ΜΠΕΖ','ΜΠΟΡΝΤΟ','ΜΩΒ','ΧΑΛΚΙΝΟ'];
+const FL=[['epon','Επώνυμο'],['onoma','Όνομα'],['patr','Πατρώνυμο'],['mitr','Μητρώνυμο'],['gen','Ημερομηνία γέννησης'],['topos','Τόπος γέννησης'],['adt','ΑΔΤ / Διαβατήριο'],['ekd','Έκδοση'],['til','Τηλέφωνο'],['pl','Πινακίδα'],['mk','Μάρκα'],['xr','Χρώμα']];
+const T={epon:'n',onoma:'n',patr:'n',mitr:'n',gen:'d',topos:'n',adt:'id',ekd:'t',til:'p',pl:'pl',mk:'b',xr:'c'};
+const CR=['epon','onoma','patr','mitr','gen','adt','til','pl'];
+const G={epon:['επωνυμο'],onoma:['ονομα'],patr:['πατρωνυμο'],mitr:['μητρωνυμο'],gen:['γεννηση','γεννησης','ημερομηνια γεννησης'],topos:['τοπος γεννησης'],adt:['ταυτοτητα','αδτ','διαβατηριο'],ekd:['εκδοση'],til:['τηλεφωνο'],pl:['πινακιδα','αριθμος κυκλοφοριας'],mk:['μαρκα'],xr:['χρωμα']};
+const P={},H={},C={},L=[];
+
+function segs(t,G){
+ const n=N(t),m=new Map();
+ for(const k in G)G[k].forEach(s=>m.set(s,k));
+ const st=[...m.keys()].sort((a,b)=>b.length-a.length);
+ const re=new RegExp('(^|[\\s.,;:])('+st.join('|')+')(?=[\\s.,;:]|$)','g');
+ const hits=[...n.matchAll(re)].map(x=>({k:m.get(x[2]),s:x.index+x[1].length,e:x.index+x[0].length}));
+ return{lead:t.slice(0,hits[0]?hits[0].s:t.length).trim(),out:hits.map((h,i)=>[h.k,t.slice(h.e,hits[i+1]?hits[i+1].s:t.length).replace(/^[\s:,.\-]+|[\s,.;]+$/g,'')])};
+}
+/* γράμματα και ψηφία: ονόματα γραμμάτων, λέξεις αριθμών, λατινικά που μοιάζουν με ελληνικά */
+function code(v){let o='';for(const w of v.split(/[\s\-.\/]+/)){const n=N(w);if(LN[n]){o+=LN[n];continue}if(DW[n]!==undefined){o+=DW[n];continue}for(const c of UP(w)){if(/[A-ZΑ-Ω0-9]/.test(c))o+=LAT[c]||c}}return o}
+const lev=(a,b)=>{const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]};
+const best=(l,v)=>{const n=N(v).replace(/\s/g,'');let b=null,bd=99;l.forEach(i=>{const d=lev(n,N(i).replace(/\s/g,''));if(d<bd){bd=d;b=i}});return bd<=Math.max(1,Math.floor(n.length/4))?b:UP(v)};
+const MON=['ιανουαρ','φεβρουαρ','μαρτ','απριλ','μαι','ιουν','ιουλ','αυγουστ','σεπτεμβρ','οκτωβρ','νοεμβρ','δεκεμβρ'];
+const dt=v=>{let n=N(v);MON.forEach((s,i)=>{n=n.replace(new RegExp(s+'\\S*'),String(i+1))});n=n.replace(/ενα|μια/g,'1');const m=n.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);return m?m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3]:v};
+const norm={
+ n:v=>UP(v).replace(/[^Α-ΩA-Z\s\-']/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>/[Α-Ω]/.test(w)?w.replace(/[A-Z]/g,c=>LAT[c]||c):w).join(' '),
+ d:dt,
+ id:v=>code(v).replace(/^([Α-ΩA-Z]+)(\d)/,'$1 $2'),
+ pl:v=>code(v).replace(/^([Α-ΩA-Z]+)(\d)/,'$1-$2'),
+ p:v=>code(v).replace(/\D/g,''),
+ b:v=>best(BR,v),c:v=>best(CL,v),t:v=>v
+};
+function check(k){
+ const v=P[k]||'',m=[],t=T[k];if(!v)return m;
+ if(t=='n'){if(v.split(/[\s\-']+/).some(w=>/[Α-Ω]/.test(w)&&/[A-Z]/.test(w)))m.push(['e','Ανάμεικτα ελληνικά και λατινικά γράμματα στην ίδια λέξη'])
+  else if(/^[A-Z\s\-']+$/.test(v))m.push(['w','Λατινικοί χαρακτήρες: αλλοδαπός;']);
+  if(H[k]&&/\d/.test(H[k]))m.push(['w','Η υπαγόρευση περιείχε ψηφία'])}
+ if(t=='id'){if(!/^[Α-Ω]{1,2} \d{5,7}$/.test(v))m.push(['w','Μη τυπική μορφή ελληνικής ταυτότητας (π.χ. ΑΕ 123456). Αν είναι ξένο έγγραφο, αγνοήστε.'])}
+ if(t=='pl'){if(!/^[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]{3}-\d{3,4}$/.test(v)){const bad=[...new Set(v.replace(/[-\d]/g,''))].filter(c=>!PL.includes(c));m.push(['w',bad.length?'Τα γράμματα '+bad.join(', ')+' δεν υπάρχουν σε ελληνικές πινακίδες. Λάθος ή ξένη πινακίδα;':'Μη τυπική μορφή πινακίδας (3 γράμματα και 3-4 ψηφία)'])}}
+ if(t=='d'){const x=v.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
+  if(!x)m.push(['e','Ημερομηνία: πείτε ημέρα, μήνα, έτος'])
+  else{const d=+x[1],mo=+x[2],y=+x[3],dd=new Date(y,mo-1,d);
+   if(dd.getMonth()!=mo-1||dd.getDate()!=d||y<1900||dd>new Date())m.push(['e','Μη έγκυρη ημερομηνία']);
+   else{const a=Math.floor((Date.now()-dd)/31557600000);if(a<18||a>95)m.push(['w','Ηλικία '+a+' ετών, ελέγξτε'])}}}
+ if(t=='p'&&!/^(69\d{8}|2\d{9})$/.test(v))m.push(['w','Ασυνήθιστος αριθμός ('+v.length+' ψηφία)']);
+ if(t=='b'||t=='c'){const L2=t=='b'?BR:CL;if(!L2.includes(v))m.push(['w','Δεν υπάρχει στη λίστα, ελέγξτε την ορθογραφία']);else if(H[k]&&N(H[k]).replace(/\s/g,'')!=N(v).replace(/\s/g,''))m.push(['w','Αντιστοιχίστηκε από «'+H[k]+'»'])}
+ return m;
+}
+const big=(k,v)=>'<div class="big">'+[...v].map(c=>c==' '?'<span class="sp"></span>':'<span class="ch"><b>'+E(c)+'</b><i>'+((T[k]=='id'||T[k]=='pl')&&NM[c]||'')+'</i></span>').join('')+'</div>';
+function acc(){
+ const need=CR.filter(k=>P[k]),bad=FL.some(f=>check(f[0]).some(x=>x[0]=='e')),open=need.filter(k=>!C[k]);
+ return'<p class="msg">'+(bad?'Διορθώστε τα κόκκινα σφάλματα. ':'')+(open.length?'Μένουν για επιβεβαίωση: '+open.map(k=>FL.find(f=>f[0]==k)[1]).join(', '):'')+'</p><button class="pri" '+((bad||open.length||!need.length)?'disabled':'')+' onclick="accept()">Αποδοχή στοιχείων</button>';
+}
+function draw(){
+ $('#out').innerHTML=Object.keys(P).length?'<div class="card"><h2>Έλεγχος με το χαρτί</h2>'+FL.map(f=>{const k=f[0],v=P[k]||'',m=check(k);
+  return'<div class="fld"><label>'+f[1]+'<input data-k="'+k+'" value="'+E(v)+'"></label>'+(H[k]?'<small>Άκουσα: '+E(H[k])+'</small>':'')+m.map(x=>'<div class="'+x[0]+'">'+E(x[1])+'</div>').join('')+(v&&CR.includes(k)?big(k,v)+'<label class="cbx"><input type="checkbox" data-c="'+k+'" '+(C[k]?'checked':'')+'>Ταιριάζει με το χαρτί</label>':'')+'</div>'}).join('')+acc()+'</div>':'';
+}
+function run(){
+ const r=segs($('#raw').value,G);
+ r.out.forEach(kv=>{if(!kv[1])return;H[kv[0]]=kv[1];P[kv[0]]=norm[T[kv[0]]](kv[1]);delete C[kv[0]]});
+ $('#info').textContent=r.out.length+' πεδία αναγνωρίστηκαν'+(r.lead?'. Χωρίς ετικέτα (δεν καταχωρήθηκε): «'+r.lead+'»':'');
+ draw();
+}
+function accept(){
+ const r=Object.assign({},P),w=[];
+ L.forEach(o=>{
+  if(r.adt&&o.adt==r.adt&&(o.epon!=r.epon||o.onoma!=r.onoma))w.push('Το ΑΔΤ '+r.adt+' υπάρχει ήδη με άλλο όνομα ('+o.epon+' '+o.onoma+')');
+  if(r.pl&&o.pl==r.pl&&(o.mk!=r.mk||o.xr!=r.xr))w.push('Η πινακίδα '+r.pl+' υπάρχει ήδη με άλλη μάρκα ή χρώμα')});
+ if(w.length&&!confirm(w.join('\n')+'\nΣυνέχεια;'))return;
+ L.push(r);Object.keys(P).forEach(k=>{delete P[k];delete H[k];delete C[k]});$('#raw').value='';$('#info').textContent='';draw();list();
+}
+function list(){
+ $('#lst').innerHTML=L.length?'<div class="card"><h2>Αποδεκτά ('+L.length+')</h2>'+L.map((o,i)=>'<p><b>'+E(((o.epon||'')+' '+(o.onoma||'')).trim()||'-')+'</b> · ΑΔΤ '+E(o.adt||'-')+' · '+E(o.pl||'-')+' '+E(o.mk||'')+' '+E(o.xr||'')+' <button onclick="L.splice('+i+',1);list()">Διαγραφή</button></p>').join('')+'<button onclick="if(confirm(\'Σβήσιμο όλων;\')){L.length=0;list()}">Σβήσιμο όλων</button></div>':'';
+}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k){const k=t.dataset.k;P[k]=norm[T[k]](t.value);delete C[k];draw()}
+ else if(t.dataset.c){C[t.dataset.c]=t.checked;draw()}});
+$('#kw').innerHTML=['επώνυμο','όνομα','πατρώνυμο','μητρώνυμο','ημερομηνία γέννησης','τόπος γέννησης','ταυτότητα','έκδοση','τηλέφωνο','πινακίδα','μάρκα','χρώμα'].map(w=>'<button onclick="ins(\''+w+'\')">'+w+'</button>').join('');
+function ins(w){const t=$('#raw');t.value=(t.value.trimEnd()+' '+w+' ').trimStart();t.focus()}
+</script></body></html>
