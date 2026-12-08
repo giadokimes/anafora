@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.json">
+<title>Αναφορά Υπηρεσίας — Α.Τ. Καλαμαριάς</title>
+<style>
+:root{--b:#14325c;--l:#ccd5e3;--bg:#eef1f6;--ok:#1b6e32;--warn:#8a5a00;--err:#b00020}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:#111}
+nav{position:sticky;top:0;z-index:5;display:flex;background:var(--b)}
+nav button{flex:1;padding:13px 2px;border:0;border-radius:0;background:none;color:#c5d0e4;font:600 14px system-ui;cursor:pointer}
+nav button.on{color:#fff;box-shadow:inset 0 -3px #fff}
+main{max-width:760px;margin:auto;padding:10px}
+section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--l);border-radius:8px;padding:12px;margin:0 0 12px}
+h2,h3{margin:0 0 6px;color:var(--b)}h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+label{display:block;font-size:13px;color:#445;margin:6px 0 0}
+input,select,textarea{width:100%;padding:9px;border:1px solid #8d9bb3;border-radius:6px;font:16px system-ui;background:#fff;margin-top:2px}
+input[type=checkbox]{width:20px;height:20px;margin:0}
+label.cbx{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:#000;margin:4px 12px 4px 0}
+textarea.dict{min-height:150px;font-size:18px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media(max-width:520px){.g{grid-template-columns:1fr}}
+button{font:600 15px system-ui;padding:10px 14px;border-radius:6px;border:1px solid var(--b);background:#fff;color:var(--b);cursor:pointer}
+button.pri{background:var(--b);color:#fff}
+button.rec{background:#9e1c1c;border-color:#9e1c1c;color:#fff}
+button.sm{padding:6px 10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{padding:6px 10px;font-size:13px}
+.chips button.on{background:var(--b);color:#fff}
+.chk{outline:3px solid #e0a800;background:#fff8dc}
+.msg{font-size:13px;color:#2a4060;margin:6px 0}
+.privacy-bar{background:#f5f8fc;border:1px solid #b8c7de;border-radius:6px;padding:8px 10px;font-size:13px;color:#14325c;margin-bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700}
+.badge.ok{background:#dff3e4;color:var(--ok)}
+.badge.no{background:#fde2e4;color:var(--err)}
+summary{font-weight:600;color:var(--b);padding:8px 0;cursor:pointer}
+details{border-top:1px solid var(--l);margin-top:8px}
+.e{color:var(--err);font-size:13px;font-weight:600}.w{color:var(--warn);font-size:13px}
+.fld{border-top:1px solid var(--l);padding:6px 0}
+.big{margin:6px 0}.ch{display:inline-block;text-align:center;margin:2px 3px;min-width:22px}
+.ch b{display:block;font:700 30px/1 system-ui}.ch i{display:block;font-size:10px;color:#556;font-style:normal}.sp{display:inline-block;width:16px}
+#vf{display:none;position:fixed;inset:0;background:#fff;z-index:9;overflow:auto;padding:12px}
+button:disabled{opacity:.4;cursor:not-allowed}
+#pbar,#sheet{display:none}
+body.prev nav,body.prev main{display:none}
+body.prev #pbar{display:flex;gap:8px;padding:8px;background:var(--b);position:sticky;top:0;z-index:5}
+body.prev #sheet{display:block}
+#sheet{font:9.5pt/1.3 Arial,sans-serif;color:#000}
+.pg{width:210mm;margin:0 auto;background:#fff;padding:10mm}
+.pg+.pg{break-before:page}
+.hd{text-align:center;font-weight:700;margin-bottom:6px}.hd small{display:block;font-weight:400}.hd span{font-size:13pt}
+.bx{border:1px solid #000;margin:0 0 7px;break-inside:avoid}
+.bar{background:#d9e0ec;font-weight:700;padding:2px 4px;border:.5px solid #000}
+.bar2{background:#eef1f6;font-weight:700;padding:2px 4px;border:.5px solid #000}
+.r{display:flex}.pb{flex:1;min-width:0}
+.f{flex:1;border:.5px solid #000;padding:1px 3px;min-height:23px}
+.f i{display:block;font-size:6.5pt;font-style:normal;color:#333}
+table{width:100%;border-collapse:collapse;margin-bottom:6px}
+td,th{border:.5px solid #000;padding:2px 3px;font-size:8.5pt;height:19px;text-align:left}
+th{background:#d9e0ec}
+.cb{display:inline-block;width:8px;height:8px;border:1px solid #000;margin:0 3px -1px 8px}.cb.on{background:#000}
+@media screen{#sheet{zoom:.46;background:#8892a6;padding:6px 0}}
+@media print{.ui,#pbar{display:none!important}body{background:#fff}#sheet{display:block!important}.pg{padding:0;width:auto}@page{size:A4;margin:10mm}}
+</style>
+<script src="data/odoi_kalamarias.js"></script>
+<script src="data/katastimata_kalamarias.js"></script>
+<script src="data/oximata.js"></script>
+<script src="data/kok_paravaseis.js"></script>
+<script src="data/protypa_lexiko.js"></script>
+</head><body>
+<nav class="ui" id="nav"></nav>
+<main class="ui">
+<div class="privacy-bar">
+  <div><b>Προστασία Δεδομένων:</b> Μηδενική αποστολή σε server. Τα στοιχεία πολιτών μένουν μόνο στη μνήμη RAM έως το σβήσιμο.</div>
+  <div id="asrBadge"></div>
+</div>
+<section id="t0"></section>
+<section id="t1"><div id="incs"></div><button class="pri" onclick="addInc()">+ Νέο συμβάν</button></section>
+<section id="t2"></section>
+<section id="t3"></section>
+</main>
+<div id="pbar"><button onclick="back()">Επιστροφή</button><button class="pri" onclick="window.print()">Εκτύπωση / PDF</button><button onclick="wipe()">Σβήσιμο όλων</button></div>
+<div id="vf" class="ui"></div><div id="sheet"></div>
+<datalist id="dl-streets"></datalist>
+<datalist id="dl-shops"></datalist>
+<datalist id="dl-brands"></datalist>
+<datalist id="dl-colors"></datalist>
+<script>
+const $=s=>document.querySelector(s);
+const B=c=>c.length>1?c:c.normalize('NFD')[0];
+const N=s=>[...String(s||'')].map(B).join('').toLowerCase().replace(/ς/g,'σ');
+const UP=s=>[...String(s||'')].map(B).join('').toUpperCase();
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=(d=>[String(d.getDate()).padStart(2,'0'),String(d.getMonth()+1).padStart(2,'0'),d.getFullYear()].join('/'))(new Date());
+
+/* --- Φόρτωση εξωτερικών καταλόγων (data/*.js) με ασφαλή fallbacks --- */
+const AD=window.ANAF_DATA||{};
+const ODOI=AD.odoi||[];
+const KATASTIMATA=AD.katastimata||[];
+const MARKES_OBJ=AD.markes||[];
+const XROMATA_OBJ=AD.xromata||[];
+const BR=MARKES_OBJ.length?MARKES_OBJ.map(x=>x.name):['ΤΟΓΙΟΤΑ','ΟΠΕΛ','ΦΙΑΤ','ΦΟΡΝΤ','ΦΟΛΚΣΒΑΓΚΕΝ','ΡΕΝΟ','ΠΕΖΟ','ΣΙΤΡΟΕΝ','ΝΙΣΑΝ','ΧΟΝΤΑ','ΜΑΖΝΤΑ','ΣΟΥΖΟΥΚΙ','ΧΙΟΥΝΤΑΙ','ΚΙΑ','ΣΚΟΝΤΑ','ΣΕΑΤ','ΜΕΡΣΕΝΤΕΣ','BMW','ΑΟΥΝΤΙ','ΒΟΛΒΟ','ΜΙΤΣΟΥΜΠΙΣΙ','ΣΟΥΜΠΑΡΟΥ','ΤΖΙΠ','ΝΤΑΤΣΙΑ','ΜΙΝΙ','ΝΤΑΙΧΑΤΣΟΥ','ΓΙΑΜΑΧΑ','ΚΑΟΥΑΣΑΚΙ','ΠΙΑΤΖΙΟ','ΛΑΝΤΑ'];
+const CL=XROMATA_OBJ.length?XROMATA_OBJ.map(x=>x.name):['ΛΕΥΚΟ','ΜΑΥΡΟ','ΓΚΡΙ','ΑΣΗΜΙ','ΜΠΛΕ','ΚΟΚΚΙΝΟ','ΠΡΑΣΙΝΟ','ΚΙΤΡΙΝΟ','ΚΑΦΕ','ΠΟΡΤΟΚΑΛΙ','ΜΠΕΖ','ΜΠΟΡΝΤΟ','ΜΩΒ','ΧΑΛΚΙΝΟ'];
+const V=(AD.kok||[]).length?AD.kok.map(x=>({k:x.keywords,l:x.label,x:x.penalty+' ('+x.article+')'})):[
+ {k:['πεζοδρομιο'],l:'Πεζοδρόμιο',x:'150€ / 20ημ.άδ. (38§2ε)'},
+ {k:['ραμπα','αμεα'],l:'Ράμπα / θέση ΑμεΑ',x:'150€ + 60ημ.άδ. + 70ημ.στοιχ.κυκλ. (38§2ιστ-ιη)'}
+];
+const T=(AD.protypa||[]).length?AD.protypa.map(x=>({k:x.keywords,l:x.label,x:x.text})):[
+ {k:['διαταραξη αρνητικο'],l:'Διατάραξη, αρνητικό',x:'Μεταβήκαμε στο σημείο και δεν διαπιστώσαμε διατάραξη κοινής ησυχίας. Ενημερώθηκε ο καλών. Αποτέλεσμα: αρνητικό.'}
+];
+const DEFAULT_LEX=(AD.lexiko||[]).length
+ ? '# Μία γραμμή ανά έκφραση: ωμό = επίσημο\n'+AD.lexiko.map(x=>x.raw+' = '+x.formal).join('\n')
+ : '# Μία γραμμή ανά έκφραση: ωμό = επίσημο\nουδείς ουδέν = Μεταβήκαμε στο σημείο, όπου δεν διαπιστώθηκε διατάραξη και δεν ανέμενε κανείς να υποδείξει.';
+
+/* Γέμισμα datalists για αυτόματη συμπλήρωση */
+function initDatalists(){
+ const dlS=$('#dl-streets');if(dlS)dlS.innerHTML=ODOI.map(o=>'<option value="'+E(o.name)+'">').join('');
+ const dlK=$('#dl-shops');if(dlK)dlK.innerHTML=KATASTIMATA.map(k=>'<option value="'+E(k.name)+'">'+E([k.address,k.area].filter(Boolean).join(' · '))+'</option>').join('');
+ const dlB=$('#dl-brands');if(dlB)dlB.innerHTML=BR.map(b=>'<option value="'+E(b)+'">').join('');
+ const dlC=$('#dl-colors');if(dlC)dlC.innerHTML=CL.map(c=>'<option value="'+E(c)+'">').join('');
+}
+
+/* --- Κατάσταση εφαρμογής (μόνο υπηρεσιακά στοιχεία βάρδιας & λεξικό στο localStorage) --- */
+const PK=['rolos','epon','onoma','patr','mitr','gen','topos','adt','ekd','til','dief'];
+const newP=()=>{const p={prosag:false,syll:false};PK.forEach(k=>p[k]='');return p};
+const newInc=()=>({raw:'',sima:'',klisi:'',afixi:'',typos:'1',dief:'',orofos:'',koudouni:'',tilk:'',kalon:'',vh:[],mode:'raw',katastima:'',perigrafi:'',energeies:'',viol:[],p1:newP(),p2:newP(),msg:''});
+const S={h:{eid:{}},crew:[{rolos:'Επικεφαλής'},{rolos:'Οδηγός'}],inc:[newInc()],ck:{p:[],v:[],k:[]},ckraw:'',sum:{},fl:{},obs:'',free:'',lexTxt:DEFAULT_LEX};
+try{
+ const saved=JSON.parse(localStorage.getItem('anaf.h')||'{}');
+ if(saved.h)Object.assign(S.h,saved.h);
+ if(Array.isArray(saved.crew)&&saved.crew.length)S.crew=saved.crew;
+ const lx=localStorage.getItem('anaf.lex');
+ if(lx)S.lexTxt=lx;
+}catch(e){}
+if(!S.h.eid)S.h.eid={};S.h.date=today;
+const save=()=>{try{const h=Object.assign({},S.h);delete h.ar;delete h.prot;delete h.date;localStorage.setItem('anaf.h',JSON.stringify({h:h,crew:S.crew}))}catch(e){}};
+const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
+const set=(p,v)=>{const a=p.split('.'),l=a.pop();let o=S;a.forEach(k=>{if(o[k]==null)o[k]={};o=o[k]});o[l]=v};
+
+/* --- Τοπικό SpeechRecognition (ΑΥΣΤΗΡΑ processLocally = true, καμία αποστολή σε cloud) --- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LOC=!!SR&&('processLocally' in SR.prototype);
+let activeRec=null,activeTarget=null;
+function updateAsrBadge(){
+ const b=$('#asrBadge');if(!b)return;
+ if(LOC)b.innerHTML='<span class="badge ok">Τοπική Φωνή (Offline ASR): Διαθέσιμη</span>';
+ else b.innerHTML='<span class="badge no">Τοπική Φωνή: Μη διαθέσιμη (Cloud φωνή μπλοκαρισμένη)</span>';
+}
+async function toggleLocalMic(targetId,btn){
+ if(activeRec){try{activeRec.stop()}catch(e){}activeRec=null;activeTarget=null;document.querySelectorAll('button.rec').forEach(x=>x.classList.remove('rec'));return}
+ if(!LOC){
+  alert('Η συσκευή/browser δεν υποστηρίζει τοπική αναγνώριση φωνής (processLocally).\nΓια προστασία προσωπικών δεδομένων, η εφαρμογή μπλοκάρει την αποστολή ήχου σε cloud servers.\nΧρησιμοποιήστε το asr-test.html για έλεγχο πακέτου el-GR ή πληκτρολογήστε/επιλέξτε από τους τοπικούς καταλόγους.');
+  return;
+ }
+ const el=document.getElementById(targetId);if(!el)return;
+ const base=(el.value||'').trim();
+ const rc=new SR();rc.lang='el-GR';rc.processLocally=true;rc.continuous=true;rc.interimResults=true;
+ activeRec=rc;activeTarget=targetId;btn.classList.add('rec');
+ rc.onresult=e=>{
+  let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';
+  const val=(base?base+' ':'')+t.trim();
+  el.value=val;
+  const p=el.dataset&&el.dataset.p;if(p)set(p,val);
+ };
+ rc.onerror=e=>{
+  alert('Σφάλμα τοπικής φωνής: '+e.error+'. Βεβαιωθείτε ότι έχει εγκατασταθεί το τοπικό πακέτο el-GR.');
+  btn.classList.remove('rec');activeRec=null;
+ };
+ rc.onend=()=>{btn.classList.remove('rec');activeRec=null};
+ try{rc.start()}catch(e){btn.classList.remove('rec');activeRec=null;alert('Αδυναμία εκκίνησης μικροφώνου: '+e)}
+}
+
+/* --- Πίνακες εντύπου --- */
+const TY=['κληση','αναζ','συνδρομ','ειδικ','μεταφ','αυτενεργ'],TYL=['Κλήση','Αναζήτ.','Συνδρομή','Ειδική','Μεταφ.','Αυτενέργ.'];
+const KL=['αναμένει','δεν αναμ.','αρνείται','άγνωστος'];
+const EID=['Εποχούμενη','Πεζή','Μέτρα τάξης','Έλεγχοι Τροχονομ.','Φρούρηση','Άλλο'];
+
+/* --- Αναλυτής υπαγόρευσης & ταίριασμα με καταλόγους Καλαμαριάς --- */
+const GI={sima:['σημα'],klisi:['κληση','ωρα κλησης'],afixi:['αφιξη','ωρα αφιξης'],typos:['τυπος'],dief:['οδος','διευθυνση','κατοικια'],orofos:['οροφος'],koudouni:['κουδουνι'],tel:['τηλεφωνο'],kalon:['καλων','καλουντας'],ov:['οχημα'],ov1:['οχημα ενα','οχημα ενας','οχημα 1','πρωτο οχημα'],ov2:['οχημα δυο','οχημα 2','δευτερο οχημα'],ov3:['οχημα τρια','οχημα τρεις','οχημα 3','τριτο οχημα'],pl:['πινακιδα','αριθμος κυκλοφοριας'],mk:['μαρκα'],xr:['χρωμα'],katastima:['καταστημα'],perigrafi:['περιγραφη'],energeies:['ενεργειες','αποτελεσμα'],tmpl:['προτυπο'],par:['παραβαση'],a1:['ατομο ενα','ατομο ενας','ατομο 1','πρωτο ατομο'],a2:['ατομο δυο','ατομο 2','δευτερο ατομο'],rolos:['ρολος'],epon:['επωνυμο'],onoma:['ονομα'],patr:['πατρωνυμο'],mitr:['μητρωνυμο'],gen:['γεννηση','γεννησης','ημερομηνια γεννησης'],topos:['τοπος γεννησης'],adt:['ταυτοτητα','αδτ','διαβατηριο'],ekd:['εκδοση'],prosag:['προσαγωγη'],syll:['συλληψη']};
+const GK={rp:['ατομο'],rv:['οχημα'],rk:['καταστημα'],ora:['ωρα'],sym:['συμβαν'],on:['ονοματεπωνυμο','ονομα'],adt:['αδτ','ταυτοτητα'],st:['στοιχεια'],top:['τοπος ελεγχου','τοπος'],apo:['αποτελεσμα'],ar:['αριθμος','πινακιδα'],mk:['μαρκα'],od:['οδηγος'],ep:['επωνυμια'],eid:['ειδος','διευθυνση'],yp:['υπευθυνος']};
+const FREE=new Set(['perigrafi','energeies']),END=new Set(['perigrafi','energeies','a1','a2','ov1','ov2','ov3','tmpl','par']);
+
+function segs(t,G,free,end){
+ const n=N(t),m=new Map();
+ for(const k in G)G[k].forEach(s=>m.set(N(s),k));
+ const st=[...m.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ const re=new RegExp('(^|[\\s.,;:])('+st.join('|')+')(?=[\\s.,;:]|$)','g');
+ const hits=[];let cur=null;
+ for(const x of n.matchAll(re)){const k=m.get(x[2]);if(free&&free.has(cur)&&!end.has(k))continue;hits.push({k:k,s:x.index+x[1].length,e:x.index+x[0].length});cur=k}
+ const out=hits.map((h,i)=>[h.k,t.slice(h.e,hits[i+1]?hits[i+1].s:t.length).replace(/^[\s:,.\-]+|[\s,.;]+$/g,'')]);
+ return{lead:t.slice(0,hits[0]?hits[0].s:t.length).trim(),out:out};
+}
+
+const tm=v=>{const m=v.match(/(\d{1,2})\s*(?:[:.,]|και)?\s*(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:v};
+const MON=['ιανουαρ','φεβρουαρ','μαρτ','απριλ','μαι','ιουν','ιουλ','αυγουστ','σεπτεμβρ','οκτωβρ','νοεμβρ','δεκεμβρ'];
+const dt=v=>{let n=N(v);MON.forEach((s,i)=>{n=n.replace(new RegExp(s+'\\S*'),String(i+1))});n=n.replace(/\b(ενα|μια)\b/g,'1');const m=n.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);return m?m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3]:v};
+const pick=(arr,v)=>{const n=N(v);let best=-1,bl=0;arr.forEach((a,i)=>a.k.forEach(s0=>{const s=N(s0);if(n.includes(s)&&s.length>bl){best=i;bl=s.length}}));return best};
+
+const NM={Α:'Άλφα',Β:'Βήτα',Γ:'Γάμμα',Δ:'Δέλτα',Ε:'Έψιλον',Ζ:'Ζήτα',Η:'Ήτα',Θ:'Θήτα',Ι:'Ιώτα',Κ:'Κάπα',Λ:'Λάμδα',Μ:'Μι',Ν:'Νι',Ξ:'Ξι',Ο:'Όμικρον',Π:'Πι',Ρ:'Ρο',Σ:'Σίγμα',Τ:'Ταυ',Υ:'Ύψιλον',Φ:'Φι',Χ:'Χι',Ψ:'Ψι',Ω:'Ωμέγα'};
+const LN={};for(const k in NM)LN[N(NM[k])]=k;Object.assign(LN,{'μυ':'Μ','νυ':'Ν','λαμβδα':'Λ','καππα':'Κ'});
+const DW={μηδεν:0,ενα:1,ενας:1,μια:1,δυο:2,τρια:3,τρεις:3,τεσσερα:4,τεσσερις:4,πεντε:5,εξι:6,εφτα:7,επτα:7,οκτω:8,οχτω:8,εννια:9,εννεα:9};
+const LAT={A:'Α',B:'Β',E:'Ε',Z:'Ζ',H:'Η',I:'Ι',K:'Κ',M:'Μ',N:'Ν',O:'Ο',P:'Ρ',T:'Τ',Y:'Υ',X:'Χ'};
+const PLL='ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ';
+
+function code(v){let o='';for(const w of v.split(/[\s\-.\/]+/)){const n=N(w);if(LN[n]){o+=LN[n];continue}if(DW[n]!==undefined){o+=DW[n];continue}for(const c of UP(w)){if(/[A-ZΑ-Ω0-9]/.test(c))o+=LAT[c]||c}}return o}
+const idn=v=>code(v).replace(/^([Α-ΩA-Z]+)(\d)/,'$1 $2');
+const plt=v=>code(v).replace(/^([Α-ΩA-Z]+)(\d)/,'$1-$2');
+const ph=v=>code(v).replace(/\D/g,'');
+const nm=v=>UP(v).replace(/[^Α-ΩA-Z\s\-']/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>/[Α-Ω]/.test(w)?w.replace(/[A-Z]/g,c=>LAT[c]||c):w).join(' ');
+const lev=(a,b)=>{const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]};
+
+function matchAliasObj(listObj,v,fallbackList){
+ const n=N(v).replace(/\s+/g,'');if(!n)return UP(v);
+ if(listObj&&listObj.length){
+  let b=null,bd=99;
+  for(const item of listObj){
+   const als=item.aliases||[N(item.name)];
+   for(const a of als){
+    const an=N(a).replace(/\s+/g,'');
+    if(an===n)return item.name;
+    const d=lev(n,an);
+    if(d<bd){bd=d;b=item.name}
+   }
+  }
+  if(b&&bd<=Math.max(1,Math.floor(n.length/4)))return b;
+ }
+ if(fallbackList&&fallbackList.length){
+  let b=null,bd=99;
+  fallbackList.forEach(i=>{const d=lev(n,N(i).replace(/\s/g,''));if(d<bd){bd=d;b=i}});
+  if(b&&bd<=Math.max(1,Math.floor(n.length/4)))return b;
+ }
+ return UP(v);
+}
+
+/* Έξυπνο ταίριασμα οδού Καλαμαριάς (διατηρώντας αριθμό οδού) */
+function matchStreet(rawAddr){
+ const s=String(rawAddr||'').trim();if(!s||!ODOI.length)return s;
+ const m=s.match(/^(.*?)(\s+\d+[α-ωΑ-Ωa-zA-Z\-\/]*)$/);
+ const stPart=m?m[1].trim():s,numPart=m?m[2]:'';
+ const n=N(stPart);if(n.length<3)return s;
+ let bestName=null,bd=99;
+ for(const o of ODOI){
+  for(const a of (o.aliases||[o.norm])){
+   if(a===n)return o.name+numPart;
+   const d=lev(n,a);
+   if(d<bd){bd=d;bestName=o.name}
+  }
+ }
+ if(bestName&&bd<=Math.max(1,Math.floor(n.length/4)))return bestName+numPart;
+ return s;
+}
+
+/* Έξυπνο ταίριασμα καταστήματος Καλαμαριάς (επιστρέφει και διεύθυνση/περιοχή) */
+function matchShop(rawShop){
+ const s=String(rawShop||'').trim();if(!s||!KATASTIMATA.length)return{name:s,shop:null};
+ const n=N(s);if(n.length<3)return{name:s,shop:null};
+ let bestObj=null,bd=99;
+ for(const k of KATASTIMATA){
+  for(const a of (k.aliases||[N(k.name)])){
+   if(a===n)return{name:k.name,shop:k};
+   const d=lev(n,a);
+   if(d<bd){bd=d;bestObj=k}
+  }
+ }
+ if(bestObj&&bd<=Math.max(1,Math.floor(n.length/4)))return{name:bestObj.name,shop:bestObj};
+ return{name:s,shop:null};
+}
+
+const nv=()=>({pl:'',mk:'',xr:'',tx:''});
+const veh=I=>I.vh.map(h=>[h.mk,h.xr,h.pl,h.tx].filter(Boolean).join(' / ')).filter(Boolean);
+const vhUI=i=>'<h3>Οχήματα<button class="sm" onclick="addVeh('+i+')">+ Προσθήκη οχήματος</button></h3>'+S.inc[i].vh.map((h,j)=>{const q='inc.'+i+'.vh.'+j+'.';return'<div class="g">'+IN(q+'pl','Πινακίδα '+(j+1))+IN(q+'mk','Μάρκα','list="dl-brands"')+IN(q+'xr','Χρώμα','list="dl-colors"')+IN(q+'tx','Άλλα στοιχεία')+'</div><p><button class="sm" onclick="delVeh('+i+','+j+')">Αφαίρεση οχήματος '+(j+1)+'</button></p>'}).join('');
+function addVeh(i){S.inc[i].vh.push(nv());rI()}
+function delVeh(i,j){S.inc[i].vh.splice(j,1);rI()}
+
+function wl(t,v){
+ const m=[];if(!v)return m;
+ if(t=='n'){if(v.split(/[\s\-']+/).some(w=>/[Α-Ω]/.test(w)&&/[A-Z]/.test(w)))m.push(['e','Ανάμεικτα ελληνικά και λατινικά γράμματα στην ίδια λέξη']);else if(/^[A-Z\s\-']+$/.test(v))m.push(['w','Λατινικοί χαρακτήρες: αλλοδαπός;'])}
+ if(t=='id'&&!/^[Α-Ω]{1,2} \d{5,7}$/.test(v))m.push(['w','Μη τυπική μορφή ελληνικής ταυτότητας (π.χ. ΑΕ 123456). Αν είναι ξένο έγγραφο, αγνοήστε.']);
+ if(t=='pl'&&!/^[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]{3}-\d{3,4}$/.test(v)){const bad=[...new Set(v.replace(/[-\d]/g,''))].filter(c=>!PLL.includes(c));m.push(['w',bad.length?'Τα γράμματα '+bad.join(', ')+' δεν υπάρχουν σε ελληνικές πινακίδες. Λάθος ή ξένη πινακίδα;':'Μη τυπική μορφή πινακίδας (3 γράμματα και 3-4 ψηφία)'])}
+ if(t=='d'){const x=v.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
+  if(!x)m.push(['e','Ημερομηνία: πείτε ημέρα, μήνα, έτος']);
+  else{const d=+x[1],mo=+x[2],y=+x[3],dd=new Date(y,mo-1,d);
+   if(dd.getMonth()!=mo-1||dd.getDate()!=d||y<1900||dd>new Date())m.push(['e','Μη έγκυρη ημερομηνία']);
+   else{const a=Math.floor((Date.now()-dd)/31557600000);if(a<18||a>95)m.push(['w','Ηλικία '+a+' ετών, ελέγξτε'])}}}
+ if(t=='p'&&!/^(69\d{8}|2\d{9})$/.test(v))m.push(['w','Ασυνήθιστος αριθμός ('+v.length+' ψηφία)']);
+ if((t=='b'&&!BR.includes(v))||(t=='c'&&!CL.includes(v)))m.push(['w','Δεν υπάρχει στη λίστα, ελέγξτε την ορθογραφία']);
+ return m;
+}
+const WT={epon:'n',onoma:'n',patr:'n',mitr:'n',topos:'n',on:'n',gen:'d',adt:'id',pl:'pl',ar:'pl',til:'p',tilk:'p',mk:'b',xr:'c'};
+function W(p){if(!/^(inc|ck)\./.test(p))return'';const t=WT[p.split('.').pop()],v=get(p);return(t&&v)?wl(t,v).map(x=>'<div class="'+x[0]+'">'+E(x[1])+'</div>').join(''):''}
+
+/* Επίσημη μορφή με έλεγχο διατήρησης αριθμών */
+function lex(){return S.lexTxt.split('\n').map(l=>l.trim()).filter(l=>l&&l[0]!='#'&&l.includes('=')).map(l=>{const i=l.indexOf('=');return[N(l.slice(0,i)).replace(/[.,;:!?]/g,' ').split(/\s+/).filter(Boolean),l.slice(i+1).trim()]}).filter(x=>x[0].length).sort((a,b)=>b[0].length-a[0].length)}
+function formal(t){
+ const tk=t.match(/\S+/g)||[],kn=tk.map(w=>N(w).replace(/^[.,;:!?]+|[.,;:!?]+$/g,'')),L=lex(),o=[];let i=0;
+ while(i<tk.length){const h=L.find(x=>x[0].every((w,j)=>kn[i+j]===w));if(h){o.push(h[1]);i+=h[0].length}else{o.push(tk[i]);i++}}
+ const s=o.join(' ');return s.charAt(0).toUpperCase()+s.slice(1)+(/[.!;]$/.test(s)?'':'.');
+}
+function fz(s){
+ if(!s)return{t:'',ok:true};
+ const f=formal(s),d=x=>x.match(/\d+/g)||[],cnt={};
+ d(f).forEach(x=>{cnt[x]=(cnt[x]||0)+1});
+ const ok=d(s).every(x=>{if(cnt[x]>0){cnt[x]--;return true}return false});
+ return ok?{t:f,ok:true}:{t:s,ok:false};
+}
+const txt=(I,f)=>I.mode=='formal'?fz(I[f]).t:I[f];
+const fp=I=>I.mode!='formal'?'':'<div class="msg"><b>Επίσημη μορφή (προεπισκόπηση)</b>'+['perigrafi','energeies'].filter(f=>I[f]).map(f=>{const r=fz(I[f]);return'<div class="fld">'+E(r.t)+(r.ok?'':'<div class="e">Η μετατροπή απορρίφθηκε επειδή θα χάνονταν αριθμοί. Θα εκτυπωθεί το ωμό κείμενο.</div>')+'</div>'}).join('')+'</div>';
+function tg(i){const I=S.inc[i];I.mode=I.mode=='formal'?'raw':'formal';rI()}
+
+/* Τελικός έλεγχος με το πρόχειρο & έλεγχος διπλοεγγραφών */
+const VC={};
+const big=(v,t)=>'<div class="big">'+[...v].map(c=>c==' '?'<span class="sp"></span>':'<span class="ch"><b>'+E(c)+'</b><i>'+((t=='id'||t=='pl')&&NM[c]||'')+'</i></span>').join('')+'</div>';
+function crit(){
+ const a=[];
+ S.inc.forEach((I,i)=>{
+  [I.p1,I.p2].forEach((p,j)=>{if(!(p.epon||p.onoma||p.adt))return;
+   [['epon','Επώνυμο','n'],['onoma','Όνομα','n'],['patr','Πατρώνυμο','n'],['mitr','Μητρώνυμο','n'],['gen','Ημ. γέννησης','d'],['adt','ΑΔΤ / Διαβατήριο','id'],['til','Τηλέφωνο','p']].forEach(f=>{if(p[f[0]])a.push({k:'i'+i+'p'+j+f[0],l:'Συμβάν '+(i+1)+', άτομο '+(j+1)+': '+f[1],v:p[f[0]],t:f[2]})})});
+  I.vh.forEach((h,j)=>{if(h.pl)a.push({k:'i'+i+'v'+j,l:'Συμβάν '+(i+1)+', όχημα '+(j+1)+': Πινακίδα',v:h.pl,t:'pl'})})});
+ S.ck.p.forEach((r,j)=>{[['on','Ονοματεπώνυμο','n'],['adt','ΑΔΤ','id']].forEach(f=>{if(r[f[0]])a.push({k:'cp'+j+f[0],l:'Έλεγχος ατόμου '+(j+1)+': '+f[1],v:r[f[0]],t:f[2]})})});
+ S.ck.v.forEach((r,j)=>{if(r.ar)a.push({k:'cv'+j,l:'Έλεγχος οχήματος '+(j+1)+': Πινακίδα',v:r.ar,t:'pl'})});
+ return a;
+}
+function crossWarnings(){
+ const w=[],seenId={},seenPl={};
+ S.inc.forEach((I,i)=>{
+  [I.p1,I.p2].forEach(p=>{
+   if(p.adt){const full=(p.epon+' '+p.onoma).trim();if(seenId[p.adt]&&seenId[p.adt]!==full)w.push('Το ΑΔΤ '+p.adt+' εμφανίζεται με διαφορετικά ονόματα ('+seenId[p.adt]+' / '+full+').');seenId[p.adt]=full}
+  });
+  I.vh.forEach(h=>{
+   if(h.pl){const desc=(h.mk+' '+h.xr).trim();if(seenPl[h.pl]&&seenPl[h.pl]!==desc)w.push('Η πινακίδα '+h.pl+' εμφανίζεται με διαφορετικά στοιχεία οχήματος ('+seenPl[h.pl]+' / '+desc+').');seenPl[h.pl]=desc}
+  });
+ });
+ return w;
+}
+const vok=a=>!a.some(x=>wl(x.t,x.v).some(m=>m[0]=='e'))&&a.every(x=>VC[x.k]===x.v);
+function verify(){
+ const a=crit(),cw=crossWarnings();
+ if(!a.length&&!cw.length){go();return}
+ const bad=a.some(x=>wl(x.t,x.v).some(m=>m[0]=='e'));
+ $('#vf').innerHTML='<h2>Τελικός έλεγχος με το πρόχειρο</h2><p class="msg">Συγκρίνετε κάθε στοιχείο γράμμα προς γράμμα με το χαρτί και πατήστε «Ταιριάζει».'+(bad?' Υπάρχουν κόκκινα σφάλματα: γυρίστε πίσω και διορθώστε τα.':'')+'</p>'+cw.map(x=>'<div class="w"><b>Προσοχή:</b> '+E(x)+'</div>').join('')+a.map(x=>'<div class="fld"><b>'+E(x.l)+'</b>'+big(x.v,x.t)+wl(x.t,x.v).map(m=>'<div class="'+m[0]+'">'+E(m[1])+'</div>').join('')+'<label class="cbx"><input type="checkbox" data-v="'+x.k+'" '+(VC[x.k]===x.v?'checked':'')+'>Ταιριάζει</label></div>').join('')+'<p><button onclick="closeV()">Πίσω για διόρθωση</button> <button class="pri" id="vgo" onclick="go()" '+(vok(a)?'':'disabled')+'>Συνέχεια στην εκτύπωση</button></p>';
+ $('#vf').style.display='block';window.scrollTo(0,0);
+}
+function closeV(){$('#vf').style.display='none'}
+function go(){$('#vf').style.display='none';$('#sheet').innerHTML=sheet();document.body.classList.add('prev');window.scrollTo(0,0)}
+function prev(){verify()}
+
+/* --- Ανάλυση υπαγόρευσης συμβάντος --- */
+function parseInc(i){
+ const I=S.inc[i],r=segs(I.raw,GI,FREE,END),seen=new Set();let sc=I,cnt=0,vi=-1;
+ for(const kv of r.out){
+  const k=kv[0],v=kv[1];
+  if(k=='a1'||k=='a2'){sc=k=='a1'?I.p1:I.p2;continue}
+  const pp='inc.'+i+'.'+(sc===I?'':(sc===I.p1?'p1.':'p2.'));
+  const put=(f,val,flag)=>{sc[f]=val;cnt++;if(flag)S.fl[pp+f]=1};
+  const add=(o,f,val,p)=>{const q=p+f;o[f]=(o[f]&&seen.has(q))?o[f]+' '+val:val;seen.add(q);cnt++};
+  if(k=='sima')put('sima',v.replace(/\s+/g,''),1);
+  else if(k=='klisi'||k=='afixi')put(k,tm(v));
+  else if(k=='typos'){const x=TY.findIndex(s=>N(v).includes(s));if(x>=0)put('typos',String(x+1))}
+  else if(k=='kalon'){const n=N(v);put('kalon',/δεν αναμ/.test(n)?'2':/αναμ/.test(n)?'1':/αρνει/.test(n)?'3':'4')}
+  else if(k=='dief'){const st=matchStreet(v);put('dief',st,st!==v)}
+  else if(k=='katastima'){
+   const ms=matchShop(v);put('katastima',ms.name,!!ms.shop);
+   if(ms.shop&&ms.shop.address&&!I.dief){I.dief=ms.shop.address;S.fl['inc.'+i+'.dief']=1}
+  }
+  else if(k=='tel')put(sc===I?'tilk':'til',ph(v));
+  else if(['epon','onoma','patr','mitr','topos'].includes(k))put(k,nm(v),k!='topos');
+  else if(k=='adt')put('adt',idn(v),1);
+  else if(k=='gen')put('gen',dt(v),1);
+  else if(k=='ov'||k=='ov1'||k=='ov2'||k=='ov3'){vi=k=='ov'?Math.min(vi+1,2):+k[2]-1;while(I.vh.length<=vi)I.vh.push(nv());if(v)I.vh[vi].tx=v;cnt++}
+  else if(k=='pl'||k=='mk'||k=='xr'){if(vi<0)vi=0;while(I.vh.length<=vi)I.vh.push(nv());const h=I.vh[vi];h[k]=k=='pl'?plt(v):k=='mk'?matchAliasObj(MARKES_OBJ,v,BR):matchAliasObj(XROMATA_OBJ,v,CL);if(k=='pl')S.fl['inc.'+i+'.vh.'+vi+'.pl']=1;cnt++}
+  else if(k=='prosag'||k=='syll'){sc[k]=true;cnt++}
+  else if(k=='perigrafi'||k=='energeies')add(I,k,v,pp);
+  else if(k=='tmpl'){const x=pick(T,v);if(x>=0)add(I,'energeies',T[x].x,'inc.'+i+'.')}
+  else if(k=='par'){const x=pick(V,v);if(x>=0&&!I.viol.includes(x)){I.viol.push(x);cnt++}}
+  else put(k,v);
+ }
+ I.msg=cnt+' πεδία συμπληρώθηκαν. Πατήστε στα κίτρινα πεδία για επιβεβαίωση.'+(r.lead?' Χωρίς ετικέτα (δεν καταχωρήθηκε): «'+r.lead+'»':'');
+ rI();
+}
+function parseCk(){
+ const r=segs(S.ckraw,GK);let row=null,pt='',n=0;S.ck={p:[],v:[],k:[]};
+ for(const kv of r.out){
+  const k=kv[0],v=kv[1];
+  if(k=='rp'||k=='rv'||k=='rk'){const t=k[1];row={};S.ck[t].push(row);pt='ck.'+t+'.'+(S.ck[t].length-1)+'.';continue}
+  if(!row)continue;
+  const fg=['on','adt','ar','top','ep'].includes(k);
+  row[k]=k=='adt'?idn(v):k=='ar'?plt(v):k=='on'?nm(v):k=='ora'?tm(v):k=='top'?matchStreet(v):k=='ep'?matchShop(v).name:k=='mk'?matchAliasObj(MARKES_OBJ,v,BR):v;
+  if(fg)S.fl[pt+k]=1;n++;
+ }
+ rC();
+}
+
+/* --- Παράγωγα: έλεγχοι και σύνοψη --- */
+const P2=I=>[I.p1,I.p2].filter(p=>p.epon||p.onoma);
+const R=()=>({
+ p:S.inc.flatMap((I,i)=>P2(I).map(p=>({ora:I.afixi,sym:i+1,on:(p.epon+' '+p.onoma).trim(),adt:p.adt,st:[p.patr&&'του '+p.patr,p.gen].filter(Boolean).join(', '),top:I.dief,apo:p.syll?'Σύλληψη':p.prosag?'Προσαγωγή':''}))).concat(S.ck.p),
+ v:S.inc.flatMap((I,i)=>veh(I).map(t=>({ora:I.afixi,sym:i+1,ar:t}))).concat(S.ck.v),
+ k:S.inc.map((I,i)=>I.katastima&&{ora:I.afixi,sym:i+1,ep:I.katastima,eid:I.dief}).filter(Boolean).concat(S.ck.k)});
+const auto=()=>{const r=R(),P=S.inc.flatMap(I=>[I.p1,I.p2]);return{klis:S.inc.filter(I=>I.typos=='1').length,akyr:0,ep:r.p.length,ev:r.v.length,ek:r.k.length,kok:S.inc.reduce((a,I)=>a+I.viol.length,0),zoon:0,antik:0,ixor:0,loipes:0,prosag:P.filter(p=>p.prosag).length,syll:P.filter(p=>p.syll).length,afeth:0,dikog:0}};
+const val=k=>{const s=S.sum[k];return(s===undefined||s==='')?auto()[k]:+s};
+const totP=()=>val('kok')+val('zoon')+val('antik')+val('ixor')+val('loipes'),totE=()=>val('ep')+val('ev')+val('ek');
+
+/* --- Οθόνες συμπλήρωσης --- */
+const IN=(p,l,x)=>'<label>'+l+'<input data-p="'+p+'" value="'+E(get(p))+'" class="'+(S.fl[p]?'chk':'')+'" autocomplete="off" spellcheck="false" '+(x||'')+'></label>'+W(p);
+const TA=(p,l,r)=>'<label>'+l+'<textarea data-p="'+p+'" rows="'+(r||3)+'" autocomplete="off">'+E(get(p))+'</textarea></label>';
+const SE=(p,l,o)=>'<label>'+l+'<select data-p="'+p+'">'+o.map(x=>{const a=Array.isArray(x)?x:[x,x];return'<option value="'+a[0]+'"'+(String(get(p))==a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select></label>';
+const CBX=(p,l)=>'<label class="cbx"><input type="checkbox" data-p="'+p+'" '+(get(p)?'checked':'')+'>'+l+'</label>';
+
+function rH(){
+ $('#t0').innerHTML='<div class="card"><h2>Στοιχεία βάρδιας</h2><p class="msg">Τα στοιχεία βάρδιας και πληρώματος κρατούνται τοπικά σε αυτή τη συσκευή. Στοιχεία πολιτών δεν αποθηκεύονται ποτέ.</p><div class="g">'+IN('h.ar','Αρ. αναφοράς')+IN('h.prot','Αρ. πρωτ.')+IN('h.date','Ημερομηνία')+SE('h.vard','Βάρδια',['','Π','Α','Ν'])+IN('h.from','Ώρα από')+IN('h.to','Έως')+IN('h.perip','Περιπολικό / Κωδικός')+IN('h.kykl','Αρ. κυκλ.')+'</div>'+IN('h.tom','Τομέας ευθθύνης'.replace('θθ','θ'))+'<label>Είδος</label><div>'+EID.map((e,i)=>CBX('h.eid.'+i,e)).join('')+'</div></div><div class="card"><h3>Πλήρωμα<button class="sm" onclick="S.crew.push({});rH()">+ Προσθήκη μέλους</button></h3>'+S.crew.map((c,i)=>'<div class="g">'+IN('crew.'+i+'.rolos','Ρόλος')+IN('crew.'+i+'.vath','Βαθμός')+IN('crew.'+i+'.am','Α.Μ.','inputmode="numeric"')+IN('crew.'+i+'.onoma','Ονοματεπώνυμο')+'</div>').join('<hr>')+'</div>';
+}
+
+const KW=['σήμα','κλήση','άφιξη','οδός','όροφος','κουδούνι','τηλέφωνο','καλών','όχημα','πινακίδα','μάρκα','χρώμα','όχημα δύο','κατάστημα','περιγραφή','ενέργειες','πρότυπο','παράβαση','άτομο ένα','άτομο δύο','επώνυμο','όνομα','πατρώνυμο','μητρώνυμο','ημερομηνία γέννησης','τόπος γέννησης','ταυτότητα','έκδοση','κατοικία','προσαγωγή','σύλληψη'];
+function personF(i,k){const q='inc.'+i+'.p'+k+'.';return'<h3>Άτομο '+k+'</h3><div class="g">'+IN(q+'rolos','Ρόλος')+'<div>'+CBX(q+'prosag','Προσαγωγή')+CBX(q+'syll','Σύλληψη')+'</div>'+IN(q+'epon','Επώνυμο')+IN(q+'onoma','Όνομα')+IN(q+'patr','Πατρώνυμο')+IN(q+'mitr','Μητρώνυμο')+IN(q+'gen','Ημ. γέννησης')+IN(q+'topos','Τόπος γέννησης')+IN(q+'adt','ΑΔΤ / Διαβατήριο')+IN(q+'ekd','Έκδοση')+IN(q+'til','Τηλέφωνο','inputmode="tel"')+'</div>'+IN(q+'dief','Διεύθυνση κατοικίας','list="dl-streets"');}
+
+function rI(){
+ $('#incs').innerHTML=S.inc.map((I,i)=>{const q='inc.'+i+'.';return'<div class="card"><h3>Συμβάν '+(i+1)+'<div><button class="sm" onclick="toggleLocalMic(\'d'+i+'\',this)">Τοπική Φωνή</button> <button class="sm" onclick="delInc('+i+')">Διαγραφή</button></div></h3>'+
+ '<textarea class="dict" id="d'+i+'" data-p="'+q+'raw" autocomplete="off" placeholder="Πατήστε «Τοπική Φωνή» (ή πληκτρολογήστε) με τις ετικέτες: σήμα, κλήση, άφιξη, οδός, κατάστημα, περιγραφή, ενέργειες, άτομο ένα, επώνυμο...">'+E(I.raw)+'</textarea>'+
+ '<div class="chips">'+KW.map(w=>'<button onclick="ins('+i+',\''+w+'\')">'+w+'</button>').join('')+'</div>'+
+ '<button class="pri" onclick="parseInc('+i+')">Ανάλυση κειμένου</button> <button class="sm" onclick="I_clearRaw('+i+')">Καθαρισμός προχείρου</button>'+(I.msg?'<p class="msg">'+E(I.msg)+'</p>':'')+
+ '<details '+(I.msg?'open':'')+'><summary>Πεδία του συμβάντος</summary><div class="g">'+IN(q+'sima','Αρ. σήματος')+SE(q+'typos','Τύπος',TYL.map((t,j)=>[String(j+1),(j+1)+' '+t]))+IN(q+'klisi','Ώρα κλήσης')+IN(q+'afixi','Ώρα άφιξης')+IN(q+'dief','Διεύθυνση (Καλαμαριά)','list="dl-streets"')+IN(q+'orofos','Όροφος')+IN(q+'koudouni','Κουδούνι')+IN(q+'tilk','Τηλ. καλούντος','inputmode="tel"')+'</div>'+SE(q+'kalon','Καλών',[['','-']].concat(KL.map((t,j)=>[String(j+1),t])))+vhUI(i)+IN(q+'katastima','Κατάστημα (αυτόματη συμπλήρωση διεύθυνσης)','list="dl-shops" onchange="onShopPick('+i+',this.value)"')+TA(q+'perigrafi','Περιγραφή κλήσης')+TA(q+'energeies','Ενέργειες και αποτέλεσμα',5)+'<p><button class="sm" onclick="tg('+i+')">Κείμενο: '+(I.mode=='formal'?'επίσημο':'ωμό')+' (αλλαγή)</button></p>'+fp(I)+
+ '<label>Έτοιμες διατυπώσεις (προσθήκη στις ενέργειες)</label><div class="chips">'+T.map((t,j)=>'<button onclick="tp('+i+','+j+')">'+t.l+'</button>').join('')+'</div>'+
+ '<label>Παραβάσεις ΚΟΚ (πατήστε για επιλογή)</label><div class="chips">'+V.map((t,j)=>'<button class="'+(I.viol.includes(j)?'on':'')+'" onclick="vt('+i+','+j+')">'+t.l+'</button>').join('')+'</div>'+
+ personF(i,1)+personF(i,2)+'</details></div>'}).join('');
+}
+function onShopPick(i,val){
+ const ms=matchShop(val);
+ if(ms.shop){
+  S.inc[i].katastima=ms.shop.name;
+  if(ms.shop.address&&!S.inc[i].dief){S.inc[i].dief=ms.shop.address;S.fl['inc.'+i+'.dief']=1}
+  rI();
+ }
+}
+function I_clearRaw(i){S.inc[i].raw='';rI()}
+function ins(i,w){const t=$('#d'+i);t.value=(t.value.trimEnd()+' '+w+' ').trimStart();S.inc[i].raw=t.value;t.focus()}
+function tp(i,j){const I=S.inc[i];I.energeies=(I.energeies?I.energeies+' ':'')+T[j].x;rI()}
+function vt(i,j){const a=S.inc[i].viol,x=a.indexOf(j);x<0?a.push(j):a.splice(x,1);rI()}
+function addInc(){S.inc.push(newInc());rI();window.scrollTo(0,document.body.scrollHeight)}
+function delInc(i){if(confirm('Διαγραφή συμβάντος '+(i+1)+';')){S.inc.splice(i,1);if(!S.inc.length)S.inc.push(newInc());rI()}}
+
+const CP=[['ΩΡΑ','ora'],['ΣΥΜΒ.','sym'],['ΟΝΟΜΑΤΕΠΩΝΥΜΟ','on'],['ΑΔΤ','adt'],['ΣΤΟΙΧΕΙΑ','st'],['ΤΟΠΟΣ ΕΛΕΓΧΟΥ','top'],['ΑΠΟΤ.','apo']];
+const CV=[['ΩΡΑ','ora'],['ΣΥΜΒ.','sym'],['ΑΡ. ΚΥΚΛΟΦ. / ΟΧΗΜΑ','ar'],['ΜΑΡΚΑ/ΤΥΠΟΣ/ΧΡΩΜΑ','mk'],['ΟΔΗΓΟΣ','od'],['ΑΠΟΤ.','apo']];
+const CK=[['ΩΡΑ','ora'],['ΣΥΜΒ.','sym'],['ΕΠΩΝΥΜΙΑ','ep'],['ΕΙΔΟΣ/ΔΙΕΥΘΥΝΣΗ','eid'],['ΥΠΕΥΘΥΝΟΣ','yp'],['ΑΠΟΤ.','apo']];
+const CT={p:['Άτομα',CP],v:['Οχήματα',CV],k:['Καταστήματα',CK]};
+function rC(){
+ $('#t2').innerHTML='<div class="card"><h2>Έλεγχοι <button class="sm" onclick="toggleLocalMic(\'ckraw\',this)">Τοπική Φωνή</button></h2><p class="msg">Τα άτομα, τα οχήματα και τα καταστήματα των συμβάντων περνούν αυτόματα στους πίνακες. Εδώ καταχωρούνται μόνο οι επιπλέον έλεγχοι (ξεκινήστε με «άτομο», «όχημα» ή «κατάστημα»).</p><textarea class="dict" id="ckraw" data-p="ckraw" autocomplete="off">'+E(S.ckraw)+'</textarea><p><button class="pri" onclick="parseCk()">Ανάλυση κειμένου</button> <button class="sm" onclick="S.ckraw=\'\';rC()">Καθαρισμός προχείρου</button></p></div>'+
+ Object.keys(CT).map(t=>'<div class="card"><h3>'+CT[t][0]+'<button class="sm" onclick="S.ck.'+t+'.push({});rC()">+ Προσθήκη γραμμής</button></h3>'+S.ck[t].map((r,j)=>'<div class="g">'+CT[t][1].map(c=>IN('ck.'+t+'.'+j+'.'+c[1],c[0],c[1]=='top'?'list="dl-streets"':c[1]=='ep'?'list="dl-shops"':c[1]=='mk'?'list="dl-brands"':'')).join('')+'</div><hr>').join('')+'</div>').join('');
+}
+function rS(){
+ const F=(k,l)=>'<label>'+l+'<input type="number" min="0" data-p="sum.'+k+'" value="'+val(k)+'"></label>';
+ $('#t3').innerHTML='<div class="card"><h2>Σύνοψη βάρδιας</h2><p class="msg">Υπολογίζεται αυτόματα από τα συμβάντα και τους ελέγχους. Διορθώστε όπου χρειάζεται.</p><div class="g">'+F('klis','Κλήσεις')+F('akyr','Ακυρωθείσες')+F('ep','Έλεγχοι: πρόσωπα')+F('ev','Έλεγχοι: οχήματα')+F('ek','Έλεγχοι: καταστήματα')+F('kok','Παραβάσεις ΚΟΚ')+F('zoon','Ν. ζώων')+F('antik','Αντικαπνιστικός')+F('ixor','Ηχορύπανση')+F('loipes','Λοιπές')+F('prosag','Προσαγωγές')+F('syll','Συλλήψεις')+F('afeth','Αφέθηκαν')+F('dikog','Δικογραφίες')+'</div><p><b>Σύνολο παραβάσεων: '+totP()+' · Σύνολο ελέγχων: '+totE()+'</b></p></div><div class="card">'+TA('obs','Παρατήρηση')+TA('free','Ελεύθερο κείμενο / συμπληρωματικές εντολές / προσαγωγές',6)+'</div><div class="card"><h2>Λεξικό επίσημης μορφής</h2><p class="msg">Μία γραμμή ανά έκφραση: ωμό = επίσημο. Μην γράφετε ονόματα ή αριθμούς πολιτών.</p>'+TA('lexTxt','',8)+'</div>';
+}
+
+/* --- Έντυπο προς εκτύπωση --- */
+const cb=(on,l)=>'<span class="cb'+(on?' on':'')+'"></span>'+l;
+const f=(l,v,w)=>'<div class="f" style="flex:'+(w||1)+'"><i>'+l+'</i>'+(E(v)||'&nbsp;')+'</div>';
+const per=(p,k)=>!(p.epon||p.onoma||p.adt||p.patr||p.mitr||p.gen||p.topos||p.dief)?'':'<div class="pb"><div class="bar2">ΑΤΟΜΟ '+k+' · ΡΟΛΟΣ: '+E(p.rolos)+' '+cb(p.prosag,'ΠΡΟΣΑΓ.')+cb(p.syll,'ΣΥΛΛ.')+'</div><div class="r">'+f('ΕΠΩΝΥΜΟ',p.epon,2)+f('ΟΝΟΜΑ',p.onoma,2)+'</div><div class="r">'+f('ΠΑΤΡΩΝ.',p.patr)+f('ΜΗΤΡΩΝ.',p.mitr)+f('ΗΜ.ΓΕΝΝ.',p.gen)+'</div><div class="r">'+f('ΤΟΠΟΣ ΓΕΝΝ.',p.topos)+f('ΑΔΤ/ΔΙΑΒ.',p.adt)+f('ΕΚΔΟΣΗ',p.ekd)+f('ΤΗΛ.',p.til)+'</div>'+f('ΔΙΕΥΘ. ΚΑΤΟΙΚΙΑΣ',p.dief)+'</div>';
+const incH=(I,i)=>{
+ const vs=veh(I);
+ const mid=[I.orofos&&f('ΟΡΟΦΟΣ',I.orofos),I.koudouni&&f('ΚΟΥΔΟΥΝΙ',I.koudouni,2),I.tilk&&f('ΚΑΛΩΝ ΤΗΛ.',I.tilk,2)].filter(Boolean).join('');
+ const kal=I.kalon?'<div class="f" style="flex:2"><i>ΚΑΛΩΝ</i>'+KL.map((t,j)=>cb(I.kalon==j+1,t)).join('')+'</div>':'';
+ const extra=kal+vs.map((t,j)=>f('ΟΧΗΜΑ'+(vs.length>1?' '+(j+1):'')+' (μάρκα/χρώμα/αρ.κυκλ.)',t,2)).join('')+(I.katastima?f('ΚΑΤΑΣΤΗΜΑ',I.katastima,2):'');
+ const ps=per(I.p1,1)+per(I.p2,2);
+ return'<div class="bx"><div class="bar">ΣΥΜΒΑΝ Α/Α '+(i+1)+'</div><div class="r">'+f('ΑΡ. ΣΗΜΑΤΟΣ',I.sima,2)+f('ΩΡΑ ΚΛΗΣΗΣ',I.klisi)+f('ΩΡΑ ΑΦΙΞΗΣ',I.afixi)+'<div class="f" style="flex:4"><i>ΤΥΠΟΣ</i>'+TYL.map((t,j)=>cb(I.typos==j+1,(j+1)+' '+t)).join('')+'</div></div><div class="r">'+f('ΔΙΕΥΘΥΝΣΗ',I.dief,3)+mid+'</div>'+(extra?'<div class="r">'+extra+'</div>':'')+f('ΠΕΡΙΓΡΑΦΗ ΚΛΗΣΗΣ',txt(I,'perigrafi'))+'<div class="f"><i>ΕΝΕΡΓΕΙΕΣ &amp; ΑΠΟΤΕΛΕΣΜΑ</i>'+E(txt(I,'energeies'))+I.viol.map(j=>'<br>Παράβαση: '+E(V[j].l)+' — '+E(V[j].x)).join('')+'</div>'+(ps?'<div class="r">'+ps+'</div>':'')+'</div>'};
+const tb=(t,cols,rs,min)=>'<div class="bar">'+t+'</div><table><tr><th>Α/Α</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr>'+Array.from({length:Math.max(min,rs.length)},(_,i)=>'<tr><td>'+(i+1)+'</td>'+cols.map(c=>'<td>'+E((rs[i]||{})[c[1]])+'</td>').join('')+'</tr>').join('')+'</table>';
+
+function sheet(){
+ const h=S.h,r=R(),c0=S.crew[0]||{};
+ const top='<div class="r">'+f('ΑΝΑΦΟΡΑ ΑΡ.',h.ar)+f('ΑΡ. ΠΡΩΤ.',h.prot)+f('ΗΜΕΡΟΜΗΝΙΑ',h.date)+f('ΩΡΕΣ ΑΠΟ – ΕΩΣ',(h.from||'')+' – '+(h.to||''))+'<div class="f"><i>ΒΑΡΔΙΑ</i>'+['Π','Α','Ν'].map(x=>cb(h.vard==x,x)).join('')+'</div></div>';
+ const p1='<div class="pg"><div class="hd">ΕΛΛΗΝΙΚΗ ΑΣΤΥΝΟΜΙΑ<small>ΑΣΤΥΝΟΜΙΚΟ ΤΜΗΜΑ ΚΑΛΑΜΑΡΙΑΣ</small><span>ΑΝΑΦΟΡΑ ΥΠΗΡΕΣΙΑΣ ΦΥΛΛΟ 1</span></div>'+top+
+ '<div class="r">'+f('ΤΟΜΕΑΣ ΕΥΘΥΝΗΣ',h.tom,2)+'<div class="f" style="flex:4"><i>ΕΙΔΟΣ</i>'+EID.map((e,i)=>cb(h.eid[i],e)).join('')+'</div></div><div class="r">'+f('ΠΕΡΙΠΟΛΙΚΟ / ΚΩΔΙΚΟΣ',h.perip,2)+f('ΑΡ. ΚΥΚΛ.',h.kykl)+'</div>'+
+ '<table><tr><th>ΡΟΛΟΣ</th><th>ΒΑΘΜΟΣ</th><th>Α.Μ.</th><th>ΟΝΟΜΑΤΕΠΩΝΥΜΟ</th></tr>'+S.crew.map(c=>'<tr><td>'+E(c.rolos)+'</td><td>'+E(c.vath)+'</td><td>'+E(c.am)+'</td><td>'+E(c.onoma)+'</td></tr>').join('')+'</table>'+S.inc.map(incH).join('')+'</div>';
+ const sm=[['ΚΛΗΣΕΙΣ','klis'],['ΑΚΥΡΩΘΕΙΣΕΣ','akyr'],['ΕΛΕΓΧΟΙ: ΠΡΟΣΩΠΑ','ep'],['ΟΧΗΜΑΤΑ','ev'],['ΚΑΤΑΣΤΗΜΑΤΑ','ek'],['ΠΑΡΑΒ.: ΚΟΚ','kok'],['Ν.ΖΩΩΝ','zoon'],['ΑΝΤΙΚΑΠΝ.','antik'],['ΗΧΟΡΥΠ.','ixor'],['ΛΟΙΠΕΣ','loipes'],['ΠΡΟΣΑΓΩΓΕΣ','prosag'],['ΣΥΛΛΗΨΕΙΣ','syll'],['ΑΦΕΘΗΚΑΝ','afeth'],['ΔΙΚΟΓΡΑΦΙΕΣ','dikog']];
+ const p2='<div class="pg"><div class="hd"><span>ΦΥΛΛΟ ΕΛΕΓΧΩΝ</span></div><div class="r">'+f('ΑΝΑΦΟΡΑ ΑΡ.',h.ar)+f('ΗΜΕΡ.',h.date)+f('ΤΟΜΕΑΣ',h.tom,2)+'</div>'+
+ (r.p.length?tb('Α. ΕΛΕΓΧΟΙ ΑΤΟΜΩΝ',CP,r.p,0):'')+(r.v.length?tb('Β. ΕΛΕΓΧΟΙ ΟΧΗΜΑΤΩΝ',CV,r.v,0):'')+(r.k.length?tb('Γ. ΕΛΕΓΧΟΙ ΚΑΤΑΣΤΗΜΑΤΩΝ',CK,r.k,0):'')+
+ '<div class="bar">Δ. ΣΥΝΟΨΗ ΒΑΡΔΙΑΣ</div><table><tr>'+sm.map(x=>'<th>'+x[0]+'</th>').join('')+'<th>ΣΥΝΟΛΟ ΠΑΡΑΒ.</th><th>ΣΥΝΟΛΟ ΕΛΕΓΧΩΝ</th></tr><tr>'+sm.map(x=>'<td>'+val(x[1])+'</td>').join('')+'<td>'+totP()+'</td><td>'+totE()+'</td></tr></table>'+
+ f('ΠΑΡΑΤΗΡΗΣΗ',S.obs)+f('Ε. ΕΛΕΥΘΕΡΟ ΚΕΙΜΕΝΟ / ΣΥΜΠΛΗΡΩΜΑΤΙΚΕΣ ΕΝΤΟΛΕΣ / ΠΡΟΣΑΓΩΓΕΣ',S.free)+
+ '<p><b>Ο ΕΠΙΚΕΦΑΛΗΣ</b> ('+E([c0.vath,c0.am&&'Α.Μ. '+c0.am,c0.onoma].filter(Boolean).join(' — '))+')</p><p>ΥΠΟΓΡΑΦΗ: ________________________ &nbsp; ΗΜΕΡΟΜΗΝΙΑ / ΩΡΑ ΥΠΟΒΟΛΗΣ: ________________________</p></div>';
+ return p1+p2;
+}
+function back(){document.body.classList.remove('prev')}
+function wipe(){
+ if(confirm('Οριστικό σβήσιμο όλων των στοιχείων συμβάντων & ελέγχων από τη μνήμη;')){
+  S.inc=[newInc()];S.ck={p:[],v:[],k:[]};S.ckraw='';S.sum={};S.fl={};S.obs='';S.free='';
+  Object.keys(VC).forEach(k=>delete VC[k]);
+  document.body.classList.remove('prev');
+  rI();tab(1);
+ }
+}
+
+/* --- Πλοήγηση & γεγονότα --- */
+const TABS=['Βάρδια','Συμβάντα','Έλεγχοι','Σύνοψη'];
+function tab(i){
+ if(i==2)rC();if(i==3)rS();
+ TABS.forEach((_,j)=>{$('#t'+j).classList.toggle('on',i==j);$('#nav').children[j].classList.toggle('on',i==j)});
+ window.scrollTo(0,0);
+}
+$('#nav').innerHTML=TABS.map((t,i)=>'<button onclick="tab('+i+')">'+t+'</button>').join('')+'<button onclick="prev()">Εκτύπωση</button>';
+document.addEventListener('input',e=>{const t=e.target,p=t.dataset&&t.dataset.p;if(!p)return;set(p,t.type=='checkbox'?t.checked:t.value);if(/^(h|crew)\./.test(p))save();if(p=='lexTxt')try{localStorage.setItem('anaf.lex',S.lexTxt)}catch(e){}});
+document.addEventListener('focusin',e=>{const t=e.target,p=t.dataset&&t.dataset.p;if(p&&S.fl[p]){delete S.fl[p];t.classList.remove('chk')}});
+window.addEventListener('beforeunload',e=>{if(S.inc.some(I=>I.raw||I.sima||I.p1.epon||I.p2.epon||I.dief)){e.preventDefault();e.returnValue=''}});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.v;if(!k)return;const a=crit(),x=a.find(y=>y.k==k);if(x)VC[k]=t.checked?x.v:undefined;const b=$('#vgo');if(b)b.disabled=!vok(a)});
+
+initDatalists();updateAsrBadge();rH();rI();tab(1);
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
