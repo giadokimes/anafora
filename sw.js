@@ -1,4 +1,4 @@
-const CACHE = 'anafora-kalamaria-v3';
+const CACHE = 'anafora-kalamaria-v1';
 const ASSETS = [
   './',
   './index.html',
