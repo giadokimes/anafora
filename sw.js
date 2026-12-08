@@ -9,7 +9,8 @@ const ASSETS = [
   './data/katastimata_kalamarias.js',
   './data/oximata.js',
   './data/kok_paravaseis.js',
-  './data/protypa_lexiko.js'
+  './data/protypa_lexiko.js',
+  './data/vardies_tomeis.js'
 ];
 
 self.addEventListener('install', e => {

@@ -69,6 +69,7 @@ th{background:#d9e0ec}
 <script src="data/oximata.js"></script>
 <script src="data/kok_paravaseis.js"></script>
 <script src="data/protypa_lexiko.js"></script>
+<script src="data/vardies_tomeis.js"></script>
 </head><body>
 <nav class="ui" id="nav"></nav>
 <main class="ui">
@@ -120,6 +121,74 @@ function initDatalists(){
  const dlK=$('#dl-shops');if(dlK)dlK.innerHTML=KATASTIMATA.map(k=>'<option value="'+E(k.name)+'">'+E([k.address,k.area].filter(Boolean).join(' · '))+'</option>').join('');
  const dlB=$('#dl-brands');if(dlB)dlB.innerHTML=BR.map(b=>'<option value="'+E(b)+'">').join('');
  const dlC=$('#dl-colors');if(dlC)dlC.innerHTML=CL.map(c=>'<option value="'+E(c)+'">').join('');
+}
+
+const VARDIES_TOMEIS=AD.vardiesTomeis||{shifts:[],sectors:[]};
+const SHIFTS_LIST=(VARDIES_TOMEIS.shifts&&VARDIES_TOMEIS.shifts.length)?VARDIES_TOMEIS.shifts:[
+ {id:'proini',code:'Π',label:'Πρωινή (06:00–14:00)',from:'06:00',to:'14:00',nextDay:false,durationHours:8,keywords:['πρωινη','βαρδια π']},
+ {id:'apogevmatini',code:'Α',label:'Απογευματινή (14:00–22:00)',from:'14:00',to:'22:00',nextDay:false,durationHours:8,keywords:['απογευματινη','βαρδια α']},
+ {id:'nykterini',code:'Ν',label:'Νυχτερινή (22:00–06:00 επόμενης)',from:'22:00',to:'06:00',nextDay:true,durationHours:8,keywords:['νυχτερινη','βαρδια ν']}
+];
+const SECTORS_LIST=(VARDIES_TOMEIS.sectors&&VARDIES_TOMEIS.sectors.length)?VARDIES_TOMEIS.sectors:[
+ {id:'kalamaria',label:'Καλαμαριά',kind:'standard',keywords:['καλαμαρια','τομεας καλαμαριας']},
+ {id:'kalamaria_xarilaou_analipsi',label:'Καλαμαριά και Χαριλάου-Ανάληψη',kind:'dual',keywords:['διπλος τομεας','καλαμαρια και χαριλαου','χαριλαου αναληψη','χαριλαου','αναληψη']}
+];
+
+function parseTimeMins(str){
+ const m=String(str||'').trim().match(/^(\d{1,2}):(\d{2})$/);
+ if(!m)return null;
+ const hh=+m[1],mm=+m[2];
+ if(hh<0||hh>23||mm<0||mm>59)return null;
+ return hh*60+mm;
+}
+function calcDurationLabel(fromStr,toStr){
+ const a=parseTimeMins(fromStr),b=parseTimeMins(toStr);
+ if(a==null||b==null)return '8 ώρες (τυπική διάρκεια)';
+ let diff=b-a;
+ if(diff<=0)diff+=24*60;
+ const h=Math.floor(diff/60),m=diff%60;
+ const txt=m?(h+' ώρες '+m+' λεπτά'):(h+(h===1?' ώρα':' ώρες'));
+ return txt+(diff===480?'':' · εκτός 8ώρου (κατά διαταγή)');
+}
+function applyShiftPreset(idx){
+ const sh=SHIFTS_LIST[idx];if(!sh)return;
+ S.h.vard=sh.code;
+ S.h.from=sh.from;
+ S.h.to=sh.to;
+ S.h.shiftNextDay=!!sh.nextDay;
+ save();rH();
+}
+function applySectorPreset(label){
+ S.h.tom=label;
+ save();rH();
+}
+function applyVoiceShiftAndSector(rawText){
+ const n=N(rawText);
+ let matchedShift=null,bestSLen=0;
+ for(const sh of SHIFTS_LIST){
+  for(const kw of (sh.keywords||[])){
+   const kn=N(kw);
+   if(kn&&n.includes(kn)&&kn.length>bestSLen){bestSLen=kn.length;matchedShift=sh}
+  }
+ }
+ if(matchedShift){
+  S.h.vard=matchedShift.code;
+  S.h.from=matchedShift.from;
+  S.h.to=matchedShift.to;
+  S.h.shiftNextDay=!!matchedShift.nextDay;
+ }
+ let matchedSector=null,bestSecLen=0;
+ for(const sec of SECTORS_LIST){
+  for(const kw of (sec.keywords||[])){
+   const kn=N(kw);
+   if(kn&&n.includes(kn)&&kn.length>bestSecLen){bestSecLen=kn.length;matchedSector=sec}
+  }
+ }
+ if(matchedSector){
+  S.h.tom=matchedSector.label;
+ }
+ if(matchedShift||matchedSector)save();
+ return {matchedShift,matchedSector};
 }
 
 /* --- Κατάσταση εφαρμογής (μόνο υπηρεσιακά στοιχεία βάρδιας & λεξικό στο localStorage) --- */
@@ -348,7 +417,7 @@ function prev(){verify()}
 
 /* --- Ανάλυση υπαγόρευσης συμβάντος --- */
 function parseInc(i){
- const I=S.inc[i],r=segs(I.raw,GI,FREE,END),seen=new Set();let sc=I,cnt=0,vi=-1;
+ const I=S.inc[i];applyVoiceShiftAndSector(I.raw);const r=segs(I.raw,GI,FREE,END),seen=new Set();let sc=I,cnt=0,vi=-1;
  for(const kv of r.out){
   const k=kv[0],v=kv[1];
   if(k=='a1'||k=='a2'){sc=k=='a1'?I.p1:I.p2;continue}
@@ -409,7 +478,35 @@ const SE=(p,l,o)=>'<label>'+l+'<select data-p="'+p+'">'+o.map(x=>{const a=Array.
 const CBX=(p,l)=>'<label class="cbx"><input type="checkbox" data-p="'+p+'" '+(get(p)?'checked':'')+'>'+l+'</label>';
 
 function rH(){
- $('#t0').innerHTML='<div class="card"><h2>Στοιχεία βάρδιας</h2><p class="msg">Τα στοιχεία βάρδιας και πληρώματος κρατούνται τοπικά σε αυτή τη συσκευή. Στοιχεία πολιτών δεν αποθηκεύονται ποτέ.</p><div class="g">'+IN('h.ar','Αρ. αναφοράς')+IN('h.prot','Αρ. πρωτ.')+IN('h.date','Ημερομηνία')+SE('h.vard','Βάρδια',['','Π','Α','Ν'])+IN('h.from','Ώρα από')+IN('h.to','Έως')+IN('h.perip','Περιπολικό / Κωδικός')+IN('h.kykl','Αρ. κυκλ.')+'</div>'+IN('h.tom','Τομέας ευθθύνης'.replace('θθ','θ'))+'<label>Είδος</label><div>'+EID.map((e,i)=>CBX('h.eid.'+i,e)).join('')+'</div></div><div class="card"><h3>Πλήρωμα<button class="sm" onclick="S.crew.push({});rH()">+ Προσθήκη μέλους</button></h3>'+S.crew.map((c,i)=>'<div class="g">'+IN('crew.'+i+'.rolos','Ρόλος')+IN('crew.'+i+'.vath','Βαθμός')+IN('crew.'+i+'.am','Α.Μ.','inputmode="numeric"')+IN('crew.'+i+'.onoma','Ονοματεπώνυμο')+'</div>').join('<hr>')+'</div>';
+ const durText=calcDurationLabel(S.h.from,S.h.to);
+ const shiftBtns=SHIFTS_LIST.map((sh,idx)=>{
+  const active=(S.h.from===sh.from&&S.h.to===sh.to&&S.h.vard===sh.code)?'on':'';
+  return '<button type="button" class="'+active+'" onclick="applyShiftPreset('+idx+')">'+E(sh.label)+'</button>';
+ }).join('');
+ const secBtns=SECTORS_LIST.map(sec=>{
+  const active=(S.h.tom===sec.label)?'on':'';
+  return '<button type="button" class="'+active+'" onclick="applySectorPreset(\''+E(sec.label).replace(/'/g,"\\'")+'\')">'+E(sec.label)+'</button>';
+ }).join('');
+ $('#t0').innerHTML='<div class="card"><h2>Στοιχεία βάρδιας <button type="button" class="sm" onclick="toggleLocalMic(\'hShiftVoice\',this)">Τοπική Φωνή</button></h2>'+
+ '<p class="msg">Τα στοιχεία βάρδιας και πληρώματος κρατούνται τοπικά σε αυτή τη συσκευή. Τυπική διάρκεια βάρδιας: <b>8 ώρες</b> (δυνατότητα αλλαγής ωραρίου/τομέα κατά διαταγές).</p>'+
+ '<label>Γρήγορη επιλογή ωραρίου (8ωρα)</label><div class="chips">'+shiftBtns+'</div>'+
+ '<div class="msg">Διάρκεια ωραρίου: <b>'+E(durText)+'</b>'+(S.h.shiftNextDay?' · <i>Λήξη επόμενης ημέρας</i>':'')+'</div>'+
+ '<label>Γρήγορη επιλογή τομέα ευθύνης</label><div class="chips">'+secBtns+'</div>'+
+ '<label>Φωνητική / πρόχειρη εντολή βάρδιας &amp; τομέα (π.χ. «βάρδια νυχτερινή τομέας διπλός»)</label>'+
+ '<div class="g"><input id="hShiftVoice" placeholder="π.χ. βάρδια πρωινή, τομέας Καλαμαριά και Χαριλάου-Ανάληψη"><div style="display:flex;align-items:flex-end"><button type="button" class="sm pri" onclick="runShiftVoice()">Εφαρμογή εντολής</button></div></div>'+
+ '<div class="g">'+IN('h.ar','Αρ. αναφοράς')+IN('h.prot','Αρ. πρωτ.')+IN('h.date','Ημερομηνία')+SE('h.vard','Βάρδια',['','Π','Α','Ν'])+IN('h.from','Ώρα από (24ωρη)')+IN('h.to','Έως (24ωρη)')+IN('h.perip','Περιπολικό / Κωδικός')+IN('h.kykl','Αρ. κυκλ.')+'</div>'+
+ IN('h.tom','Τομέας ευθύνης (ή κατά διαταγή)')+
+ '<label>Είδος</label><div>'+EID.map((e,i)=>CBX('h.eid.'+i,e)).join('')+'</div></div>'+
+ '<div class="card"><h3>Πλήρωμα<button type="button" class="sm" onclick="S.crew.push({});rH()">+ Προσθήκη μέλους</button></h3>'+S.crew.map((c,i)=>'<div class="g">'+IN('crew.'+i+'.rolos','Ρόλος')+IN('crew.'+i+'.vath','Βαθμός')+IN('crew.'+i+'.am','Α.Μ.','inputmode="numeric"')+IN('crew.'+i+'.onoma','Ονοματεπώνυμο')+'</div>').join('<hr>')+'</div>';
+}
+function runShiftVoice(){
+ const inp=$('#hShiftVoice');if(!inp)return;
+ const res=applyVoiceShiftAndSector(inp.value);
+ if(!res.matchedShift&&!res.matchedSector){
+  alert('Δεν αναγνωρίστηκε συγκεκριμένο ωράριο ή τομέας. Μπορείτε να επιλέξετε από τα κουμπιά ή να συμπληρώσετε χειροκίνητα.');
+ }
+ inp.value='';
+ rH();
 }
 
 const KW=['σήμα','κλήση','άφιξη','οδός','όροφος','κουδούνι','τηλέφωνο','καλών','όχημα','πινακίδα','μάρκα','χρώμα','όχημα δύο','κατάστημα','περιγραφή','ενέργειες','πρότυπο','παράβαση','άτομο ένα','άτομο δύο','επώνυμο','όνομα','πατρώνυμο','μητρώνυμο','ημερομηνία γέννησης','τόπος γέννησης','ταυτότητα','έκδοση','κατοικία','προσαγωγή','σύλληψη'];
@@ -468,7 +565,8 @@ const tb=(t,cols,rs,min)=>'<div class="bar">'+t+'</div><table><tr><th>Α/Α</th>
 
 function sheet(){
  const h=S.h,r=R(),c0=S.crew[0]||{};
- const top='<div class="r">'+f('ΑΝΑΦΟΡΑ ΑΡ.',h.ar)+f('ΑΡ. ΠΡΩΤ.',h.prot)+f('ΗΜΕΡΟΜΗΝΙΑ',h.date)+f('ΩΡΕΣ ΑΠΟ – ΕΩΣ',(h.from||'')+' – '+(h.to||''))+'<div class="f"><i>ΒΑΡΔΙΑ</i>'+['Π','Α','Ν'].map(x=>cb(h.vard==x,x)).join('')+'</div></div>';
+ const hrsLabel=(h.from||'')+' – '+(h.to||'')+(h.shiftNextDay?' (επόμ.)':'');
+ const top='<div class="r">'+f('ΑΝΑΦΟΡΑ ΑΡ.',h.ar)+f('ΑΡ. ΠΡΩΤ.',h.prot)+f('ΗΜΕΡΟΜΗΝΙΑ',h.date)+f('ΩΡΕΣ ΑΠΟ – ΕΩΣ',hrsLabel)+'<div class="f"><i>ΒΑΡΔΙΑ</i>'+['Π','Α','Ν'].map(x=>cb(h.vard==x,x)).join('')+'</div></div>';
  const p1='<div class="pg"><div class="hd">ΕΛΛΗΝΙΚΗ ΑΣΤΥΝΟΜΙΑ<small>ΑΣΤΥΝΟΜΙΚΟ ΤΜΗΜΑ ΚΑΛΑΜΑΡΙΑΣ</small><span>ΑΝΑΦΟΡΑ ΥΠΗΡΕΣΙΑΣ ΦΥΛΛΟ 1</span></div>'+top+
  '<div class="r">'+f('ΤΟΜΕΑΣ ΕΥΘΥΝΗΣ',h.tom,2)+'<div class="f" style="flex:4"><i>ΕΙΔΟΣ</i>'+EID.map((e,i)=>cb(h.eid[i],e)).join('')+'</div></div><div class="r">'+f('ΠΕΡΙΠΟΛΙΚΟ / ΚΩΔΙΚΟΣ',h.perip,2)+f('ΑΡ. ΚΥΚΛ.',h.kykl)+'</div>'+
  '<table><tr><th>ΡΟΛΟΣ</th><th>ΒΑΘΜΟΣ</th><th>Α.Μ.</th><th>ΟΝΟΜΑΤΕΠΩΝΥΜΟ</th></tr>'+S.crew.map(c=>'<tr><td>'+E(c.rolos)+'</td><td>'+E(c.vath)+'</td><td>'+E(c.am)+'</td><td>'+E(c.onoma)+'</td></tr>').join('')+'</table>'+S.inc.map(incH).join('')+'</div>';
