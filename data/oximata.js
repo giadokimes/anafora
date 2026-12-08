@@ -1,276 +1,538 @@
-// Κατάλογος Μαρκών & Χρωμάτων Οχημάτων
+// Πλήρης Κατάλογος Μαρκών (74) & Χρωμάτων (20) Οχημάτων
 window.ANAF_DATA = window.ANAF_DATA || {};
 window.ANAF_DATA.markes = [
   {
     "name": "ΤΟΓΙΟΤΑ",
     "aliases": [
-      "τογιοτα",
-      "toyota"
+      "toyota",
+      "τογιοτα"
     ]
   },
   {
     "name": "ΟΠΕΛ",
     "aliases": [
-      "οπελ",
-      "opel"
+      "opel",
+      "οπελ"
     ]
   },
   {
     "name": "ΦΙΑΤ",
     "aliases": [
-      "φιατ",
-      "fiat"
+      "fiat",
+      "φιατ"
     ]
   },
   {
     "name": "ΦΟΡΝΤ",
     "aliases": [
-      "φορντ",
-      "ford"
+      "ford",
+      "φορντ"
     ]
   },
   {
     "name": "ΦΟΛΚΣΒΑΓΚΕΝ",
     "aliases": [
-      "φολκσβαγκεν",
-      "βι νταμπλιου",
+      "volkswagen",
       "vw",
-      "volkswagen"
+      "βι νταμπλιου",
+      "φολκσβαγκεν"
     ]
   },
   {
     "name": "ΡΕΝΟ",
     "aliases": [
-      "ρενο",
-      "renault"
+      "renault",
+      "ρενο"
     ]
   },
   {
     "name": "ΠΕΖΟ",
     "aliases": [
-      "πεζο",
-      "peugeot"
+      "peugeot",
+      "πεζο"
     ]
   },
   {
     "name": "ΣΙΤΡΟΕΝ",
     "aliases": [
-      "σιτροεν",
-      "citroen"
+      "citroen",
+      "σιτροεν"
     ]
   },
   {
     "name": "ΝΙΣΑΝ",
     "aliases": [
-      "νισαν",
-      "nissan"
+      "nissan",
+      "νισαν"
     ]
   },
   {
     "name": "ΧΟΝΤΑ",
     "aliases": [
-      "χοντα",
-      "honda"
+      "honda",
+      "χοντα"
     ]
   },
   {
     "name": "ΜΑΖΝΤΑ",
     "aliases": [
-      "μαζντα",
-      "mazda"
+      "mazda",
+      "μαζντα"
     ]
   },
   {
     "name": "ΣΟΥΖΟΥΚΙ",
     "aliases": [
-      "σουζουκι",
-      "suzuki"
+      "suzuki",
+      "σουζουκι"
     ]
   },
   {
     "name": "ΧΙΟΥΝΤΑΙ",
     "aliases": [
-      "χιουνται",
-      "hyundai"
+      "hyundai",
+      "χιουνται"
     ]
   },
   {
     "name": "ΚΙΑ",
     "aliases": [
-      "κια",
-      "kia"
+      "kia",
+      "κια"
     ]
   },
   {
     "name": "ΣΚΟΝΤΑ",
     "aliases": [
-      "σκοντα",
-      "skoda"
+      "skoda",
+      "σκοντα"
     ]
   },
   {
     "name": "ΣΕΑΤ",
     "aliases": [
-      "σεατ",
-      "seat"
+      "seat",
+      "σεατ"
     ]
   },
   {
     "name": "ΜΕΡΣΕΝΤΕΣ",
     "aliases": [
-      "μερσεντεσ",
-      "mercedes"
+      "mercedes",
+      "μερσεντεσ"
     ]
   },
   {
     "name": "BMW",
     "aliases": [
-      "μπι εμ νταμπλιου",
+      "bmw",
       "μπε εμ βε",
-      "bmw"
+      "μπι εμ νταμπλιου"
     ]
   },
   {
     "name": "ΑΟΥΝΤΙ",
     "aliases": [
-      "αουντι",
-      "audi"
+      "audi",
+      "αουντι"
     ]
   },
   {
     "name": "ΒΟΛΒΟ",
     "aliases": [
-      "βολβο",
-      "volvo"
+      "volvo",
+      "βολβο"
     ]
   },
   {
     "name": "ΜΙΤΣΟΥΜΠΙΣΙ",
     "aliases": [
-      "μιτσουμπισι",
-      "mitsubishi"
+      "mitsubishi",
+      "μιτσουμπισι"
     ]
   },
   {
     "name": "ΣΟΥΜΠΑΡΟΥ",
     "aliases": [
-      "σουμπαρου",
-      "subaru"
+      "subaru",
+      "σουμπαρου"
     ]
   },
   {
     "name": "ΤΖΙΠ",
     "aliases": [
-      "τζιπ",
-      "jeep"
+      "jeep",
+      "τζιπ"
     ]
   },
   {
     "name": "ΝΤΑΤΣΙΑ",
     "aliases": [
-      "ντατσια",
-      "dacia"
+      "dacia",
+      "ντατσια"
     ]
   },
   {
     "name": "ΜΙΝΙ",
     "aliases": [
-      "μινι",
-      "mini"
+      "mini",
+      "μινι"
     ]
   },
   {
     "name": "ΝΤΑΙΧΑΤΣΟΥ",
     "aliases": [
-      "νταιχατσου",
-      "daihatsu"
+      "daihatsu",
+      "νταιχατσου"
     ]
   },
   {
     "name": "ΓΙΑΜΑΧΑ",
     "aliases": [
-      "γιαμαχα",
-      "yamaha"
+      "yamaha",
+      "γιαμαχα"
     ]
   },
   {
     "name": "ΚΑΟΥΑΣΑΚΙ",
     "aliases": [
-      "καουασακι",
-      "kawasaki"
+      "kawasaki",
+      "καουασακι"
     ]
   },
   {
     "name": "ΠΙΑΤΖΙΟ",
     "aliases": [
-      "πιατζιο",
       "piaggio",
+      "vespa",
       "βεσπα",
-      "vespa"
+      "πιατζιο"
     ]
   },
   {
     "name": "ΛΑΝΤΑ",
     "aliases": [
-      "λαντα",
-      "lada"
+      "lada",
+      "λαντα"
     ]
   },
   {
     "name": "ΑΛΦΑ ΡΟΜΕΟ",
     "aliases": [
-      "αλφα ρομεο",
-      "alfa romeo"
+      "alfa romeo",
+      "αλφα ρομεο"
     ]
   },
   {
     "name": "ΣΜΑΡΤ",
     "aliases": [
-      "σμαρτ",
-      "smart"
+      "smart",
+      "σμαρτ"
     ]
   },
   {
     "name": "ΤΕΖΛΑ",
     "aliases": [
+      "tesla",
       "τεζλα",
-      "τεσλα",
-      "tesla"
+      "τεσλα"
     ]
   },
   {
     "name": "ΛΕΞΟΥΣ",
     "aliases": [
-      "λεξουσ",
-      "lexus"
+      "lexus",
+      "λεξουσ"
     ]
   },
   {
     "name": "ΣΕΒΡΟΛΕΤ",
     "aliases": [
-      "σεβρολετ",
-      "chevrolet"
+      "chevrolet",
+      "σεβρολετ"
     ]
   },
   {
     "name": "SYM",
     "aliases": [
-      "σιμ",
-      "sym"
+      "sym",
+      "σιμ"
     ]
   },
   {
     "name": "KYMCO",
     "aliases": [
-      "κιμκο",
-      "kymco"
+      "kymco",
+      "κιμκο"
     ]
   },
   {
     "name": "DAYTONA",
     "aliases": [
-      "ντειτονα",
-      "daytona"
+      "daytona",
+      "ντειτονα"
+    ]
+  },
+  {
+    "name": "ΠΕΖΟ (PEUGEOT)",
+    "aliases": [
+      "peugeot",
+      "πεζο",
+      "πουζο"
+    ]
+  },
+  {
+    "name": "ΣΙΤΡΟΕΝ (CITROEN)",
+    "aliases": [
+      "citroen",
+      "σιτροεν"
+    ]
+  },
+  {
+    "name": "ΝΙΣΑΝ (NISSAN)",
+    "aliases": [
+      "nissan",
+      "νισαν"
+    ]
+  },
+  {
+    "name": "ΧΟΝΤΑ (HONDA)",
+    "aliases": [
+      "honda",
+      "χοντα"
+    ]
+  },
+  {
+    "name": "ΜΑΖΝΤΑ (MAZDA)",
+    "aliases": [
+      "mazda",
+      "μαζδα",
+      "μαζντα"
+    ]
+  },
+  {
+    "name": "ΣΟΥΖΟΥΚΙ (SUZUKI)",
+    "aliases": [
+      "suzuki",
+      "σουζουκι"
+    ]
+  },
+  {
+    "name": "ΧΙΟΥΝΤΑΙ (HYUNDAI)",
+    "aliases": [
+      "hyundai",
+      "χγιουνται",
+      "χιουνται"
+    ]
+  },
+  {
+    "name": "ΚΙΑ (KIA)",
+    "aliases": [
+      "kia",
+      "κια"
+    ]
+  },
+  {
+    "name": "ΣΚΟΝΤΑ (SKODA)",
+    "aliases": [
+      "skoda",
+      "σκοντα"
+    ]
+  },
+  {
+    "name": "ΣΕΑΤ (SEAT)",
+    "aliases": [
+      "seat",
+      "σεατ"
+    ]
+  },
+  {
+    "name": "ΜΕΡΣΕΝΤΕΣ (MERCEDES)",
+    "aliases": [
+      "mercedes",
+      "μερσεντεσ"
+    ]
+  },
+  {
+    "name": "ΑΟΥΝΤΙ (AUDI)",
+    "aliases": [
+      "audi",
+      "αουντι"
+    ]
+  },
+  {
+    "name": "ΒΟΛΒΟ (VOLVO)",
+    "aliases": [
+      "volvo",
+      "βολβο"
+    ]
+  },
+  {
+    "name": "ΜΙΤΣΟΥΜΠΙΣΙ (MITSUBISHI)",
+    "aliases": [
+      "mitsubishi",
+      "μιτσουμπισι"
+    ]
+  },
+  {
+    "name": "ΣΟΥΜΠΑΡΟΥ (SUBARU)",
+    "aliases": [
+      "subaru",
+      "σουμπαρου"
+    ]
+  },
+  {
+    "name": "ΤΖΙΠ (JEEP)",
+    "aliases": [
+      "jeep",
+      "τζιπ"
+    ]
+  },
+  {
+    "name": "ΝΤΑΤΣΙΑ (DACIA)",
+    "aliases": [
+      "dacia",
+      "ντατσια"
+    ]
+  },
+  {
+    "name": "ΜΙΝΙ (MINI)",
+    "aliases": [
+      "mini",
+      "μινι"
+    ]
+  },
+  {
+    "name": "ΝΤΑΙΧΑΤΣΟΥ (DAIHATSU)",
+    "aliases": [
+      "daihatsu",
+      "νταιχατσου"
+    ]
+  },
+  {
+    "name": "ΓΙΑΜΑΧΑ (YAMAHA)",
+    "aliases": [
+      "yamaha",
+      "γιαμαχα"
+    ]
+  },
+  {
+    "name": "ΚΑΟΥΑΣΑΚΙ (KAWASAKI)",
+    "aliases": [
+      "kawasaki",
+      "καουασακι"
+    ]
+  },
+  {
+    "name": "ΠΙΑΤΖΙΟ (PIAGGIO)",
+    "aliases": [
+      "piaggio",
+      "vespa",
+      "βεσπα",
+      "πιατζιο"
+    ]
+  },
+  {
+    "name": "ΛΑΝΤΑ (LADA)",
+    "aliases": [
+      "lada",
+      "λαντα"
+    ]
+  },
+  {
+    "name": "ΑΛΦΑ ΡΟΜΕΟ (ALFA ROMEO)",
+    "aliases": [
+      "alfa romeo",
+      "αλφα",
+      "αλφα ρομεο"
+    ]
+  },
+  {
+    "name": "ΣΜΑΡΤ (SMART)",
+    "aliases": [
+      "smart",
+      "σμαρτ"
+    ]
+  },
+  {
+    "name": "ΤΕΖΛΑ (TESLA)",
+    "aliases": [
+      "tesla",
+      "τεζλα",
+      "τεσλα"
+    ]
+  },
+  {
+    "name": "ΛΕΞΟΥΣ (LEXUS)",
+    "aliases": [
+      "lexus",
+      "λεξουσ"
+    ]
+  },
+  {
+    "name": "ΣΕΒΡΟΛΕΤ (CHEVROLET)",
+    "aliases": [
+      "chevrolet",
+      "σεβρολε",
+      "σεβρολετ"
+    ]
+  },
+  {
+    "name": "ΠΟΣΕ (PORSCHE)",
+    "aliases": [
+      "porsche",
+      "πορσε"
+    ]
+  },
+  {
+    "name": "ΛΑΝΤ ΡΟΒΕΡ (LAND ROVER)",
+    "aliases": [
+      "land rover",
+      "range rover",
+      "λαντ ροβερ",
+      "ρεηντζ ροβερ"
+    ]
+  },
+  {
+    "name": "MG",
+    "aliases": [
+      "mg",
+      "εμ τζι"
+    ]
+  },
+  {
+    "name": "CUPRA",
+    "aliases": [
+      "cupra",
+      "κουπρα"
+    ]
+  },
+  {
+    "name": "APRILIA",
+    "aliases": [
+      "aprilia",
+      "απριλια"
+    ]
+  },
+  {
+    "name": "DUCATI",
+    "aliases": [
+      "ducati",
+      "ντουκατι"
+    ]
+  },
+  {
+    "name": "TRIUMPH",
+    "aliases": [
+      "triumph",
+      "θριαμφ"
+    ]
+  },
+  {
+    "name": "BENELLI",
+    "aliases": [
+      "benelli",
+      "μπενελι"
     ]
   }
 ];
@@ -278,8 +540,8 @@ window.ANAF_DATA.xromata = [
   {
     "name": "ΛΕΥΚΟ",
     "aliases": [
-      "λευκο",
-      "ασπρο"
+      "ασπρο",
+      "λευκο"
     ]
   },
   {
@@ -291,24 +553,24 @@ window.ANAF_DATA.xromata = [
   {
     "name": "ΓΚΡΙ",
     "aliases": [
-      "γκρι",
       "ανθρακι",
+      "γκρι",
       "ποντικι"
     ]
   },
   {
     "name": "ΑΣΗΜΙ",
     "aliases": [
-      "ασημι",
-      "ασημενιο"
+      "ασημενιο",
+      "ασημι"
     ]
   },
   {
     "name": "ΜΠΛΕ",
     "aliases": [
+      "γαλαζιο",
       "μπλε",
-      "σκουρο μπλε",
-      "γαλαζιο"
+      "σκουρο μπλε"
     ]
   },
   {
@@ -320,8 +582,8 @@ window.ANAF_DATA.xromata = [
   {
     "name": "ΠΡΑΣΙΝΟ",
     "aliases": [
-      "πρασινο",
       "λαχανι",
+      "πρασινο",
       "χακι"
     ]
   },
@@ -359,8 +621,8 @@ window.ANAF_DATA.xromata = [
   {
     "name": "ΜΩΒ",
     "aliases": [
-      "μωβ",
-      "λιλα"
+      "λιλα",
+      "μωβ"
     ]
   },
   {
@@ -372,8 +634,39 @@ window.ANAF_DATA.xromata = [
   {
     "name": "ΧΡΥΣΟ",
     "aliases": [
-      "χρυσο",
-      "χρυσαφι"
+      "χρυσαφι",
+      "χρυσο"
+    ]
+  },
+  {
+    "name": "ΤΥΡΚΟΥΑΖ",
+    "aliases": [
+      "τυρκουαζ"
+    ]
+  },
+  {
+    "name": "ΛΑΧΑΝΙ",
+    "aliases": [
+      "λαχανι"
+    ]
+  },
+  {
+    "name": "ΧΑΚΙ",
+    "aliases": [
+      "χακι"
+    ]
+  },
+  {
+    "name": "ΣΑΜΠΑΝΙΖΕ",
+    "aliases": [
+      "σαμπανιζε"
+    ]
+  },
+  {
+    "name": "ΑΝΘΡΑΚΙ",
+    "aliases": [
+      "ανθρακι",
+      "σκουρο γκρι"
     ]
   }
 ];
