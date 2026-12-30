@@ -1,5 +1,15 @@
-// Κατάλογος Παραβάσεων ΚΟΚ (17 εγγραφές — χωρίς αλκοόλ / ταχύτητα)
+// Κατάλογος Παραβάσεων ΚΟΚ (17 εγγραφές — ΠΡΟΣ ΕΠΙΒΕΒΑΙΩΣΗ, βλ. kokMeta)
 window.ANAF_DATA = window.ANAF_DATA || {};
+window.ANAF_DATA.kokMeta = {
+  "updated": "2026-12-30",
+  "status": "ΠΡΟΣ ΕΠΙΒΕΒΑΙΩΣΗ",
+  "note": "Τα άρθρα και τα ποσά προέρχονται από παλαιότερη μορφή του ΚΟΚ (ν. 2696/1999) και ΔΕΝ έχουν επαληθευτεί με το ΦΕΚ του ν. 5209/2025 ή με τις τροποποιήσεις της 23/12/2026. Στο έντυπο τυπώνεται μόνο το είδος της παράβασης· τα ποσά εμφανίζονται πληροφοριακά και θέλουν νομικό έλεγχο από την υπηρεσία.",
+  "sources": [
+    "ν. 5209/2025 «νέος Κώδικας Οδικής Κυκλοφορίας» — ΦΕΚ Α΄ 100/13.06.2025, σε ισχύ από 13.09.2025",
+    "Τροποποίηση της 23/12/2026 (άρθρα 28 & 33): στάθμευση κατηγορίας Ε1-Β 60 € χωρίς αφαίρεση άδειας· πινακίδες 2.000 € + 60 ημέρες αφαίρεση",
+    "Ημερομηνία τελευταίου ελέγχου εφαρμογής: 30/12/2026 — εκκρεμεί νομικός έλεγχος από την υπηρεσία"
+  ]
+};
 window.ANAF_DATA.kok = [
   {
     "id": "pezodromio",
@@ -9,7 +19,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Πεζοδρόμιο",
     "penalty": "150€ / 20ημ.άδ.",
-    "article": "38§2ε"
+    "article": "38§2ε",
+    "verified": false
   },
   {
     "id": "rampa_amea",
@@ -20,7 +31,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Ράμπα / θέση ΑμεΑ",
     "penalty": "150€ + 60ημ.άδ. + 70ημ.στοιχ.κυκλ.",
-    "article": "38§2ιστ-ιη"
+    "article": "38§2ιστ-ιη",
+    "verified": false
   },
   {
     "id": "gonia",
@@ -31,7 +43,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Σε γωνία (<5μ. από τομή)",
     "penalty": "30€ / καμία αφαίρεση",
-    "article": "38§2ι"
+    "article": "38§2ι",
+    "verified": false
   },
   {
     "id": "dipli_seira",
@@ -42,7 +55,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Διπλή σειρά",
     "penalty": "30€ + 10ημ.άδ.",
-    "article": "38§3ε"
+    "article": "38§3ε",
+    "verified": false
   },
   {
     "id": "nisida",
@@ -52,7 +66,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Νησίδα ασφαλείας / διαχωριστική",
     "penalty": "30€ + 10ημ.άδ.",
-    "article": "38§2ια"
+    "article": "38§2ια",
+    "verified": false
   },
   {
     "id": "parodia",
@@ -64,7 +79,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Έμπροσθεν παρόδιας ιδιοκτησίας",
     "penalty": "30€ + 10ημ.άδ.",
-    "article": "38§3β"
+    "article": "38§3β",
+    "verified": false
   },
   {
     "id": "r40",
@@ -76,7 +92,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Παραβίαση Ρ-40",
     "penalty": "30€ + 10ημ.άδ.",
-    "article": "7§11δ"
+    "article": "7§11δ",
+    "verified": false
   },
   {
     "id": "kinito",
@@ -86,7 +103,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Κινητό ΙΧ / δίκυκλο",
     "penalty": "350€ + 30ημ.άδ.",
-    "article": "17§2 / 44§1στ"
+    "article": "17§2 / 44§1στ",
+    "verified": false
   },
   {
     "id": "kteo",
@@ -96,7 +114,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Χωρίς ΚΤΕΟ (οδηγός λοιπά)",
     "penalty": "150€ + 20ημ.άδ.",
-    "article": "90§3-4"
+    "article": "90§3-4",
+    "verified": false
   },
   {
     "id": "anasfalisto",
@@ -106,7 +125,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Ανασφάλιστο",
     "penalty": "δίκυκλο 250€ / ΙΧ 500€ + 6μήν.άδ. + 6μήν.στοιχ.",
-    "article": "ΠΔ 237/86"
+    "article": "ΠΔ 237/86",
+    "verified": false
   },
   {
     "id": "kranos",
@@ -116,7 +136,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Μη χρήση κράνους",
     "penalty": "350€ + 30ημ.άδ.",
-    "article": "16§6"
+    "article": "16§6",
+    "verified": false
   },
   {
     "id": "zoni",
@@ -126,7 +147,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Μη χρήση ζώνης ασφαλείας",
     "penalty": "150€ + 20ημ.άδ.",
-    "article": "16§5"
+    "article": "16§5",
+    "verified": false
   },
   {
     "id": "erythros",
@@ -137,7 +159,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Παραβίαση ερυθρού σηματοδότη",
     "penalty": "700€ + 60ημ.άδ.",
-    "article": "6§1β"
+    "article": "6§1β",
+    "verified": false
   },
   {
     "id": "stop",
@@ -148,7 +171,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Παραβίαση STOP (Ρ-2)",
     "penalty": "700€ + 20ημ.άδ.",
-    "article": "4§3"
+    "article": "4§3",
+    "verified": false
   },
   {
     "id": "stop_atychima",
@@ -158,7 +182,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Παραβίαση STOP που προκάλεσε ατύχημα",
     "penalty": "700€ + 60ημ.άδ.οδ. επί τόπου",
-    "article": "Ν.5209/2025 (Κατ. Ε4)"
+    "article": "Ν.5209/2025 (Κατ. Ε4)",
+    "verified": false
   },
   {
     "id": "pinakides_mh_eydiakrites",
@@ -169,7 +194,8 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Έλλειψη / μη ευδιάκριτη πινακίδα κυκλοφορίας",
     "penalty": "350€ + 30ημ.άδ.οδ.&στοιχ.κυκλ. (διαβούλευση 2.000€/60ημ.)",
-    "article": "Ν.5209/2025"
+    "article": "Ν.5209/2025",
+    "verified": false
   },
   {
     "id": "aneparkeis_adeia",
@@ -179,6 +205,7 @@ window.ANAF_DATA.kok = [
     ],
     "label": "Οδήγηση χωρίς άδεια ικανότητας οδήγησης",
     "penalty": "βλ. διατάξεις ΚΟΚ / δικογραφία όπου απαιτείται",
-    "article": "Ν.5209/2025"
+    "article": "Ν.5209/2025",
+    "verified": false
   }
 ];

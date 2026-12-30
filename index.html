@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Αναφορά Εποχούμενης Περιπολίας — Α.Τ. Καλαμαριάς</title>
 <style>
 :root{--b:#14325c;--l:#d3dae6;--bg:#f2f4f8;--ok:#1b6e32;--warn:#8a5a00;--err:#b00020}
@@ -64,6 +65,16 @@ table{width:100%;border-collapse:collapse;margin-bottom:6px}
 td,th{border:.5px solid #000;padding:2px 3px;font-size:8.5pt;height:18px;text-align:left}
 th{background:#d9e0ec}
 .cb{display:inline-block;width:8px;height:8px;border:1px solid #000;margin:0 3px -1px 8px}.cb.on{background:#000}
+#gd{display:none;position:fixed;inset:0;background:#fff;z-index:10;overflow:auto;padding:12px}
+#gd .guide{font-size:15px}
+#gd textarea{min-height:90px;font-size:16px}
+.gstep{font-size:12px;color:#556;margin-bottom:4px}
+.pn{text-align:center;font-size:7pt;color:#333;margin-top:4px}
+#draftbar{display:none}
+#draftbar.on{display:block;background:#fff9e0;border:1px solid #e0a800;border-radius:6px;padding:8px;margin-bottom:8px}
+#swbar{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#14325c;color:#fff;padding:10px;border-radius:6px;font-size:14px}
+#swbar.on{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#swbar button{background:#fff;border-color:#fff;color:#14325c}
 @media screen{#sheet{zoom:.46;background:#8892a6;padding:6px 0}}
 @media print{.ui,#pbar{display:none!important}body{background:#fff}#sheet{display:block!important}.pg{padding:0;width:auto}@page{size:A4;margin:10mm}}
 </style>
@@ -76,6 +87,8 @@ th{background:#d9e0ec}
 </head><body>
 <nav class="ui" id="nav"></nav>
 <main class="ui">
+<div id="draftbar" class="ui"></div>
+<div id="saved" class="hint" style="text-align:center"></div>
 <section id="t0"></section>
 <section id="t1"><div id="incs"></div><button class="pri" onclick="addInc()">+ Νέο συμβάν</button></section>
 <section id="t2"></section>
@@ -88,6 +101,8 @@ th{background:#d9e0ec}
  <button type="button" onclick="wipe()">Σβήσιμο</button>
 </div>
 <div id="vf" class="ui"></div><div id="sheet"></div>
+<div id="gd" class="ui"></div>
+<div id="swbar" class="ui"><span>Υπάρχει νεότερη έκδοση της εφαρμογής.</span><button type="button" onclick="swUpdate()">Ανανέωση τώρα</button></div>
 <datalist id="dl-streets"></datalist>
 <datalist id="dl-shops"></datalist>
 <datalist id="dl-brands"></datalist>
@@ -109,7 +124,9 @@ const MARKES_OBJ=AD.markes||[];
 const XROMATA_OBJ=AD.xromata||[];
 const BR=MARKES_OBJ.length?MARKES_OBJ.map(x=>x.name):['ΤΟΓΙΟΤΑ','ΟΠΕΛ','ΦΙΑΤ','ΦΟΡΝΤ','ΦΟΛΚΣΒΑΓΚΕΝ'];
 const CL=XROMATA_OBJ.length?XROMATA_OBJ.map(x=>x.name):['ΛΕΥΚΟ','ΜΑΥΡΟ','ΓΚΡΙ','ΑΣΗΜΙ','ΜΠΛΕ','ΚΟΚΚΙΝΟ'];
-const V=(AD.kok||[]).map(x=>({k:x.keywords,l:x.label,x:x.penalty+' ('+x.article+')'}));
+const V=(AD.kok||[]).map(x=>({k:x.keywords,l:x.label,x:x.penalty+' ('+x.article+')',p:x.penalty,a:x.article,v:!!x.verified}));
+const KOK_META=AD.kokMeta||{};
+function kokInfoBox(){return '<div class="box"><h2>Νομικές πηγές &amp; έλεγχος ΚΟΚ</h2><div class="hint">'+E(KOK_META.note||'')+'</div><ul class="hint">'+(KOK_META.sources||[]).map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><div class="hint">Τελευταία ενημέρωση εφαρμογής: '+E(KOK_META.updated||'—')+'</div></div>'}
 const T=(AD.protypa||[]).map(x=>({k:x.keywords,l:x.label,x:x.text}));
 const DEFAULT_LEX=(AD.lexiko||[]).length
  ? '# ωμό = επίσημο\n'+AD.lexiko.map(x=>x.raw+' = '+x.formal).join('\n')
@@ -134,7 +151,25 @@ function initDatalists(){
 /* --- Κατάσταση εφαρμογής (αποκλειστικά Εποχούμενη Περιπολία, χωρίς πεδίο Βάρδια / Αρ. Αναφοράς / Αρ. Περιπολικού) --- */
 const PK=['rolos','epon','onoma','patr','mitr','gen','topos','adt','ekd','til','dief'];
 const newP=()=>{const p={prosag:false,syll:false};PK.forEach(k=>p[k]='');return p};
-const newInc=()=>({raw:'',sima:'',klisi:'',afixi:'',typos:'1',dief:'',orofos:'',koudouni:'',tilk:'',kalon:'',vh:[],mode:'raw',katastima:'',perigrafi:'',energeies:'',viol:[],p1:newP(),p2:newP(),msg:''});
+const newInc=()=>({raw:'',sima:'',klisi:'',afixi:'',typos:'',dief:'',orofos:'',koudouni:'',tilk:'',kalon:'',vh:[],mode:'raw',katastima:'',perigrafi:'',energeies:'',viol:[],persons:[newP(),newP()],msg:''});
+function normInc(I){
+ if(!I||typeof I!=='object')return newInc();
+ if(!Array.isArray(I.persons)){
+  const a=[];if(I.p1)a.push(I.p1);if(I.p2)a.push(I.p2);
+  I.persons=a.length?a:[newP(),newP()];
+  delete I.p1;delete I.p2;
+ }
+ while(I.persons.length<2)I.persons.push(newP());
+ I.persons.forEach(p=>{if(typeof p.prosag!=='boolean')p.prosag=!!p.prosag;if(typeof p.syll!=='boolean')p.syll=!!p.syll;PK.forEach(k=>{if(typeof p[k]!=='string')p[k]=p[k]==null?'':String(p[k])})});
+ if(!Array.isArray(I.vh))I.vh=[];
+ I.vh.forEach(h=>{['pl','mk','xr','tx'].forEach(k=>{if(typeof h[k]!=='string')h[k]=h[k]==null?'':String(h[k])})});
+ ['raw','sima','klisi','afixi','dief','orofos','koudouni','tilk','kalon','katastima','perigrafi','energeies','msg'].forEach(k=>{if(typeof I[k]!=='string')I[k]=I[k]==null?'':String(I[k])});
+ if(I.typos==null||typeof I.typos!=='string')I.typos='';
+ if(!Array.isArray(I.viol))I.viol=[];
+ if(I.mode!=='formal')I.mode='raw';
+ return I;
+}
+function normAll(){S.inc.forEach(normInc);if(!S.inc.length)S.inc.push(newInc());}
 const S={
  h:{date:today,from:'06:00',to:'14:00',tom:'Καλαμαριά',shiftNextDay:false},
  crew:[{vath:'',am:'',onoma:''},{vath:'',am:'',onoma:''}],
@@ -145,6 +180,7 @@ const S={
 try{
  const saved=JSON.parse(localStorage.getItem('anaf.h')||'{}');
  if(saved.h){
+  if(saved.h.date)S.h.date=saved.h.date;
   if(saved.h.from)S.h.from=saved.h.from;
   if(saved.h.to)S.h.to=saved.h.to;
   if(saved.h.tom)S.h.tom=saved.h.tom;
@@ -154,9 +190,8 @@ try{
  const lx=localStorage.getItem('anaf.lex');
  if(lx)S.lexTxt=lx;
 }catch(e){}
-S.h.date=today;
 
-const save=()=>{try{const h={from:S.h.from,to:S.h.to,tom:S.h.tom,shiftNextDay:!!S.h.shiftNextDay};localStorage.setItem('anaf.h',JSON.stringify({h:h,crew:S.crew}))}catch(e){}};
+const save=()=>{try{const h={date:S.h.date,from:S.h.from,to:S.h.to,tom:S.h.tom,shiftNextDay:!!S.h.shiftNextDay};localStorage.setItem('anaf.h',JSON.stringify({h:h,crew:S.crew}))}catch(e){}};
 const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
 const set=(p,v)=>{const a=p.split('.'),l=a.pop();let o=S;a.forEach(k=>{if(o[k]==null)o[k]={};o=o[k]});o[l]=v};
 
@@ -221,6 +256,9 @@ const GI={
  ov1:['οχημα ενα','οχημα 1'],
  ov2:['οχημα δυο','οχημα 2'],
  ov3:['οχημα τρια','οχημα 3'],
+ ov4:['οχημα τεσσερα','οχημα 4'],
+ ov5:['οχημα πεντε','οχημα 5'],
+ ov6:['οχημα εξι','οχημα 6'],
  pl:['πινακιδα','αριθμος κυκλοφοριας'],
  mk:['μαρκα'],
  xr:['χρωμα'],
@@ -231,6 +269,10 @@ const GI={
  par:['παραβαση'],
  a1:['ατομο ενα','ατομο 1'],
  a2:['ατομο δυο','ατομο 2'],
+ a3:['ατομο τρια','ατομο 3'],
+ a4:['ατομο τεσσερα','ατομο 4'],
+ a5:['ατομο πεντε','ατομο 5'],
+ a6:['ατομο εξι','ατομο 6'],
  rolos:['ρολος'],
  epon:['επωνυμο'],
  onoma:['ονομα'],
@@ -244,22 +286,44 @@ const GI={
  syll:['συλληψη']
 };
 const GK={rp:['ατομο'],rv:['οχημα'],rk:['καταστημα'],ora:['ωρα'],sym:['συμβαν'],on:['ονοματεπωνυμο','ονομα'],adt:['αδτ','ταυτοτητα'],st:['στοιχεια'],top:['τοπος ελεγχου','τοπος'],apo:['αποτελεσμα'],ar:['αριθμος','πινακιδα'],mk:['μαρκα'],od:['οδηγος'],ep:['επωνυμια'],eid:['ειδος','διευθυνση'],yp:['υπευθυνος']};
-const FREE=new Set(['perigrafi','energeies']),END=new Set(['perigrafi','energeies','a1','a2','ov1','ov2','ov3','tmpl','par']);
+const FREE=new Set(['perigrafi','energeies']),END=new Set(['perigrafi','energeies','a1','a2','a3','a4','a5','a6','ov1','ov2','ov3','ov4','ov5','ov6','tmpl','par']);
+const PKEYS=new Set(['epon','onoma','patr','mitr','gen','topos','adt','ekd','prosag','syll','tel','til']);
+const PONLY=new Set(['epon','onoma','patr','mitr','gen','topos','adt','ekd','prosag','syll']);
 
-function segs(t,G,free,end){
+function segs(t,G,free,end,allowEnd){
  const n=N(t),m=new Map();
  for(const k in G)G[k].forEach(s=>m.set(N(s),k));
  const st=[...m.keys()].sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
  const re=new RegExp('(^|[\\s.,;:])('+st.join('|')+')(?=[\\s.,;:]|$)','g');
  const hits=[];let cur=null;
- for(const x of n.matchAll(re)){const k=m.get(x[2]);if(free&&free.has(cur)&&!end.has(k))continue;hits.push({k:k,s:x.index+x[1].length,e:x.index+x[0].length});cur=k}
+ for(const x of n.matchAll(re)){const k=m.get(x[2]);if(free&&free.has(cur)&&(!end.has(k)||(allowEnd&&!allowEnd(k,t.slice(x.index+x[0].length)))))continue;hits.push({k:k,s:x.index+x[1].length,e:x.index+x[0].length});cur=k}
  const out=hits.map((h,i)=>[h.k,t.slice(h.e,hits[i+1]?hits[i+1].s:t.length).replace(/^[\s:,.\-]+|[\s,.;]+$/g,'')]);
  return{lead:t.slice(0,hits[0]?hits[0].s:t.length).trim(),out:out};
 }
 
-const tm=v=>{const m=v.match(/(\d{1,2})\s*(?:[:.,]|και)?\s*(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:v};
+const NUMW={μηδεν:0,ενα:1,ενος:1,μια:1,μιας:1,δυο:2,τρια:3,τρεις:3,τεσσερα:4,τεσσερις:4,πεντε:5,εξι:6,εφτα:7,επτα:7,οχτω:8,οκτω:8,εννια:9,εννεα:9,δεκα:10,εντεκα:11,ενδεκα:11,δωδεκα:12,δεκατρια:13,δεκατεσσερα:14,δεκαπεντε:15,δεκαεξι:16,δεκαεπτα:17,δεκαοκτω:18,δεκαεννια:19,εικοσι:20,τριαντα:30,σαραντα:40,πενηντα:50,εξηντα:60,εβδομηντα:70,ογδοντα:80,ενενηντα:90,εκατο:100,εκατον:100,διακοσια:200,τριακοσια:300,τετρακοσια:400,πεντακοσια:500,εξακοσια:600,επτακοσια:700,οκτακοσια:800,εννιακοσια:900,χιλια:1000,χιλιοι:1000,χιλιες:1000,χιλιαδες:1000};
+function numify(s){
+ const str=String(s==null?'':s),re=/[A-Za-zΑ-Ωα-ωΆ-Ώά-ώ]+/g;
+ const toks=[];let m;while((m=re.exec(str)))toks.push({w:N(m[0]),s:m.index,e:m.index+m[0].length});
+ if(!toks.some(t=>NUMW[t.w]!==undefined))return str;
+ const out=[];let last=0,i=0;
+ while(i<toks.length){
+  if(NUMW[toks[i].w]===undefined){i++;continue}
+  let k=i,cur=0,best=-1;
+  while(k<toks.length){
+   const w=toks[k].w;
+   if(NUMW[w]!==undefined){const v=NUMW[w];cur=v>=1000?(cur||1)*v:cur+v;best=k;k++}
+   else if(w==='και'&&toks[k+1]&&NUMW[toks[k+1].w]!==undefined){k++}
+   else break;
+  }
+  if(best>=0){out.push(str.slice(last,toks[i].s));out.push(String(cur));last=toks[best].e;i=best+1}
+  else i++;
+ }
+ out.push(str.slice(last));return out.join('');
+}
+const tm=v=>{const s=numify(v),m=s.match(/(\d{1,2})\s*(?:[:.,]|και)?\s*(\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:v};
 const MON=['ιανουαρ','φεβρουαρ','μαρτ','απριλ','μαι','ιουν','ιουλ','αυγουστ','σεπτεμβρ','οκτωβρ','νοεμβρ','δεκεμβρ'];
-const dt=v=>{let n=N(v);MON.forEach((s,i)=>{n=n.replace(new RegExp(s+'\\S*'),String(i+1))});n=n.replace(/\b(ενα|μια)\b/g,'1');const m=n.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);return m?m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3]:v};
+const dt=v=>{let n=N(numify(v));MON.forEach((s,i)=>{n=n.replace(new RegExp(s+'\\S*'),String(i+1))});n=n.replace(/\b(ενα|μια)\b/g,'1');const m=n.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);return m?m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3]:v};
 const pick=(arr,v)=>{const n=N(v);let best=-1,bl=0;arr.forEach((a,i)=>a.k.forEach(s0=>{const s=N(s0);if(n.includes(s)&&s.length>bl){best=i;bl=s.length}}));return best};
 
 const NM={Α:'Άλφα',Β:'Βήτα',Γ:'Γάμμα',Δ:'Δέλτα',Ε:'Έψιλον',Ζ:'Ζήτα',Η:'Ήτα',Θ:'Θήτα',Ι:'Ιώτα',Κ:'Κάπα',Λ:'Λάμδα',Μ:'Μι',Ν:'Νι',Ξ:'Ξι',Ο:'Όμικρον',Π:'Πι',Ρ:'Ρο',Σ:'Σίγμα',Τ:'Ταυ',Υ:'Ύψιλον',Φ:'Φι',Χ:'Χι',Ψ:'Ψι',Ω:'Ωμέγα'};
@@ -299,34 +363,37 @@ function matchAliasObj(listObj,v,fallbackList){
 }
 
 function matchStreet(rawAddr){
- const s=String(rawAddr||'').trim();if(!s||!ODOI.length)return s;
- const m=s.match(/^(.*?)(\s+\d+[α-ωΑ-Ωa-zA-Z\-\/]*)$/);
- const stPart=m?m[1].trim():s,numPart=m?m[2]:'';
+ const s=String(numify(rawAddr)||'').trim();if(!s||!ODOI.length)return s;
+ let stPart=s,numPart='',rest='';
+ const mm=s.match(/^(.*?)\s+(\d+[α-ωΑ-Ωa-zA-Z\-\/]*)(.*)$/);
+ if(mm){stPart=mm[1].trim();numPart=' '+mm[2];rest=mm[3]||''}
  const n=N(stPart);if(n.length<3)return s;
  let bestName=null,bd=99;
  for(const o of ODOI){
   for(const a of (o.aliases||[o.norm])){
-   if(a===n)return o.name+numPart;
+   if(a===n)return o.name+numPart+rest;
    const d=lev(n,a);
    if(d<bd){bd=d;bestName=o.name}
   }
  }
- if(bestName&&bd<=Math.max(1,Math.floor(n.length/4)))return bestName+numPart;
+ if(bestName&&bd<=Math.max(1,Math.floor(n.length/4)))return bestName+numPart+rest;
  return s;
 }
 
 function matchShop(rawShop){
  const s=String(rawShop||'').trim();if(!s||!KATASTIMATA.length)return{name:s,shop:null};
  const n=N(s);if(n.length<3)return{name:s,shop:null};
- let bestObj=null,bd=99;
+ let bestObj=null,bd=99,sub=null,subLen=0;
  for(const k of KATASTIMATA){
   for(const a of (k.aliases||[N(k.name)])){
    if(a===n)return{name:k.name,shop:k};
    const d=lev(n,a);
    if(d<bd){bd=d;bestObj=k}
+   if(n.length>=5&&a.length>=5&&(a.includes(n)||n.includes(a))&&a.length>subLen){sub=k;subLen=a.length}
   }
  }
  if(bestObj&&bd<=Math.max(1,Math.floor(n.length/4)))return{name:bestObj.name,shop:bestObj};
+ if(sub)return{name:sub.name,shop:sub};
  return{name:s,shop:null};
 }
 
@@ -376,7 +443,7 @@ const big=(v,t)=>'<div class="big">'+[...v].map(c=>c==' '?'<span class="sp"></sp
 function crit(){
  const a=[];
  S.inc.forEach((I,i)=>{
-  [I.p1,I.p2].forEach((p,j)=>{if(!(p.epon||p.onoma||p.adt))return;
+  I.persons.forEach((p,j)=>{if(!(p.epon||p.onoma||p.adt))return;
    [['epon','Επώνυμο','n'],['onoma','Όνομα','n'],['patr','Πατρώνυμο','n'],['mitr','Μητρώνυμο','n'],['gen','Ημ. γέννησης','d'],['adt','ΑΔΤ / Διαβατήριο','id'],['til','Τηλέφωνο','p']].forEach(f=>{if(p[f[0]])a.push({k:'i'+i+'p'+j+f[0],l:'Συμβάν '+(i+1)+', άτομο '+(j+1)+': '+f[1],v:p[f[0]],t:f[2]})})});
   I.vh.forEach((h,j)=>{if(h.pl)a.push({k:'i'+i+'v'+j,l:'Συμβάν '+(i+1)+', όχημα '+(j+1)+': Πινακίδα',v:h.pl,t:'pl'})})});
  S.ck.p.forEach((r,j)=>{[['on','Ονοματεπώνυμο','n'],['adt','ΑΔΤ','id']].forEach(f=>{if(r[f[0]])a.push({k:'cp'+j+f[0],l:'Έλεγχος ατόμου '+(j+1)+': '+f[1],v:r[f[0]],t:f[2]})})});
@@ -391,19 +458,30 @@ function verify(){
  $('#vf').style.display='block';window.scrollTo(0,0);
 }
 function closeV(){$('#vf').style.display='none'}
-function go(){$('#vf').style.display='none';$('#sheet').innerHTML=sheet();document.body.classList.add('prev');window.scrollTo(0,0)}
+function go(){$('#vf').style.display='none';$('#sheet').innerHTML=sheet();repaginate();document.body.classList.add('prev');window.scrollTo(0,0)}
 function prev(){verify()}
 
 /* Ανάλυση υπαγόρευσης Gboard */
 function parseInc(i){
- const I=S.inc[i],r=segs(I.raw,GI,FREE,END),seen=new Set();let sc=I,cnt=0,vi=-1;
+ const I=S.inc[i]||(S.inc[i]=newInc());normInc(I);
+ const r=segs(I.raw,GI,FREE,END,(k,rest)=>k=='par'?pick(V,rest)>=0:k=='tmpl'?pick(T,rest)>=0:true);
+ const seen=new Set();let sc=null,cnt=0,vi=-1;
  for(const kv of r.out){
   const k=kv[0],v=kv[1];
-  if(k=='a1'||k=='a2'){sc=k=='a1'?I.p1:I.p2;continue}
-  const pp='inc.'+i+'.'+(sc===I?'':(sc===I.p1?'p1.':'p2.'));
-  const put=(f,val,flag)=>{sc[f]=val;cnt++;if(flag)S.fl[pp+f]=1};
+  if(/^a[1-6]$/.test(k)){
+   const j=+k.slice(1)-1;
+   while(I.persons.length<=j)I.persons.push(newP());
+   sc=I.persons[j];continue;
+  }
+  if(sc&&!PKEYS.has(k))sc=null;
+  const isPer=!!sc&&PKEYS.has(k);
+  const pp='inc.'+i+'.'+(isPer?'persons.'+I.persons.indexOf(sc)+'.':'');
+  const put=(f,val,flag)=>{
+   if(isPer){if(!PKEYS.has(f))return}else if(PONLY.has(f))return;
+   (isPer?sc:I)[f]=val;cnt++;if(flag)S.fl[pp+f]=1;
+  };
   const add=(o,f,val,p)=>{const q=p+f;o[f]=(o[f]&&seen.has(q))?o[f]+' '+val:val;seen.add(q);cnt++};
-  if(k=='sima')put('sima',v.replace(/\s+/g,''),1);
+  if(k=='sima')put('sima',numify(v).replace(/\s+/g,''),1);
   else if(k=='klisi'||k=='afixi')put(k,tm(v));
   else if(k=='typos'){const x=TY.findIndex(s=>N(v).includes(s));if(x>=0)put('typos',String(x+1))}
   else if(k=='kalon'){const n=N(v);put('kalon',/δεν αναμ/.test(n)?'2':/αναμ/.test(n)?'1':/αρνει/.test(n)?'3':'4')}
@@ -412,20 +490,20 @@ function parseInc(i){
    const ms=matchShop(v);put('katastima',ms.name,!!ms.shop);
    if(ms.shop&&ms.shop.address&&!I.dief){I.dief=ms.shop.address;S.fl['inc.'+i+'.dief']=1}
   }
-  else if(k=='tel')put(sc===I?'tilk':'til',ph(v));
+  else if(k=='tel')put(isPer?'til':'tilk',ph(v));
   else if(['epon','onoma','patr','mitr','topos'].includes(k))put(k,nm(v),k!='topos');
   else if(k=='adt')put('adt',idn(v),1);
   else if(k=='gen')put('gen',dt(v),1);
-  else if(k=='ov'||k=='ov1'||k=='ov2'||k=='ov3'){vi=k=='ov'?Math.min(vi+1,2):+k[2]-1;while(I.vh.length<=vi)I.vh.push(nv());if(v)I.vh[vi].tx=v;cnt++}
+  else if(k=='ov'||/^ov[1-6]$/.test(k)){vi=k=='ov'?vi+1:+k.slice(2)-1;while(I.vh.length<=vi)I.vh.push(nv());if(v)I.vh[vi].tx=v;cnt++}
   else if(k=='pl'||k=='mk'||k=='xr'){if(vi<0)vi=0;while(I.vh.length<=vi)I.vh.push(nv());const h=I.vh[vi];h[k]=k=='pl'?plt(v):k=='mk'?matchAliasObj(MARKES_OBJ,v,BR):matchAliasObj(XROMATA_OBJ,v,CL);if(k=='pl')S.fl['inc.'+i+'.vh.'+vi+'.pl']=1;cnt++}
-  else if(k=='prosag'||k=='syll'){sc[k]=true;cnt++}
+  else if(k=='prosag'||k=='syll'){if(sc){sc[k]=true;cnt++}}
   else if(k=='perigrafi'||k=='energeies')add(I,k,v,pp);
   else if(k=='tmpl'){const x=pick(T,v);if(x>=0)add(I,'energeies',T[x].x,'inc.'+i+'.')}
   else if(k=='par'){const x=pick(V,v);if(x>=0&&!I.viol.includes(x)){I.viol.push(x);cnt++}}
   else put(k,v);
  }
  I.msg=cnt+' πεδία συμπληρώθηκαν. Πατήστε στα κίτρινα για έλεγχο.'+(r.lead?' Χωρίς ετικέτα: «'+r.lead+'»':'');
- rI();
+ rI();saveDraft();
 }
 function parseCk(){
  const r=segs(S.ckraw,GK);let row=null,pt='',n=0;S.ck={p:[],v:[],k:[]};
@@ -437,16 +515,243 @@ function parseCk(){
   row[k]=k=='adt'?idn(v):k=='ar'?plt(v):k=='on'?nm(v):k=='ora'?tm(v):k=='top'?matchStreet(v):k=='ep'?matchShop(v).name:k=='mk'?matchAliasObj(MARKES_OBJ,v,BR):v;
   if(fg)S.fl[pt+k]=1;n++;
  }
- rC();
+ rC();saveDraft();
 }
 
+
+/* --- Αυτόματη αποθήκευση προσχεδίου (τοπικά στη συσκευή) --- */
+const DRAFT_KEY='anaf.draft';
+let dTimer=null,dIdx=null,dSaving=false;
+function idb(){return new Promise((res,rej)=>{try{if(!('indexedDB' in window))return rej(new Error('no idb'));if(!dIdx)dIdx=new Promise((r2,j2)=>{const q=indexedDB.open('anafdb',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('kv'))q.result.createObjectStore('kv')};q.onsuccess=()=>r2(q.result);q.onerror=()=>j2(q.error)});dIdx.then(res,rej)}catch(e){rej(e)}})}
+async function draftSet(v){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,DRAFT_KEY);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(v))}catch(_){}}}
+async function draftGet(){try{const db=await idb();return await new Promise((res,rej)=>{const t=db.transaction('kv','readonly');const q=t.objectStore('kv').get(DRAFT_KEY);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||'null')}catch(_){return null}}}
+async function draftDel(){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(DRAFT_KEY);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){try{localStorage.removeItem(DRAFT_KEY)}catch(_){}}}
+function snap(){return {v:3,at:Date.now(),h:S.h,crew:S.crew,inc:S.inc,ck:S.ck,ckraw:S.ckraw,sum:S.sum,obs:S.obs,free:S.free}}
+function saveDraft(){clearTimeout(dTimer);dTimer=setTimeout(doSaveDraft,500)}
+async function doSaveDraft(){
+ if(dSaving)return;dSaving=true;
+ try{await draftSet(snap());const el=$('#saved');if(el){const d=new Date();el.textContent='Αυτόματη αποθήκευση '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}catch(e){}
+ dSaving=false;
+}
+function draftHas(d){
+ if(!d||!Array.isArray(d.inc))return false;
+ if(d.inc.some(I=>{if(!I)return false;return I.raw||I.sima||I.dief||I.perigrafi||I.energeies||(I.persons||[]).some(p=>p.epon||p.onoma||p.adt)||(I.vh||[]).some(h=>h.pl)}))return true;
+ if((d.ckraw||'').trim()||(d.obs||'').trim()||(d.free||'').trim())return true;
+ return !!(d.ck&&((d.ck.p||[]).length+(d.ck.v||[]).length+(d.ck.k||[]).length));
+}
+async function checkDraft(){
+ let d=null;try{d=await draftGet()}catch(e){}
+ if(!draftHas(d))return;
+ window.__draft=d;
+ const el=$('#draftbar');if(!el)return;
+ let when='';try{when=d.at?new Date(d.at).toLocaleString('el-GR'):''}catch(e){}
+ el.className='on';
+ el.innerHTML='<b>Βρέθηκε αποθηκευμένο προσχέδιο</b>'+(when?' <span class="hint">('+E(when)+')</span>':'')+'<br><button type="button" class="pri" onclick="restoreDraft()">Επαναφορά</button> <button type="button" class="sm" onclick="discardDraft()">Διαγραφή</button>';
+}
+function restoreDraft(){
+ const d=window.__draft;if(!d)return;
+ if(d.h)S.h=Object.assign(S.h,d.h);
+ if(Array.isArray(d.crew)&&d.crew.length)S.crew=d.crew;
+ if(Array.isArray(d.inc)&&d.inc.length)S.inc=d.inc.map(normInc);
+ if(d.ck)S.ck=d.ck;
+ if(typeof d.ckraw==='string')S.ckraw=d.ckraw;
+ if(d.sum)S.sum=d.sum;
+ if(typeof d.obs==='string')S.obs=d.obs;
+ if(typeof d.free==='string')S.free=d.free;
+ normAll();
+ window.__draft=null;
+ const el=$('#draftbar');if(el){el.className='';el.innerHTML=''}
+ rH();rI();rC();rS();
+ window.scrollTo(0,0);
+}
+function discardDraft(){window.__draft=null;const el=$('#draftbar');if(el){el.className='';el.innerHTML=''}draftDel()}
+
+/* --- Καθοδηγούμενη υπαγόρευση Gboard (βήμα-βήμα) --- */
+let gS={i:-1,step:0,steps:[]};
+const G_FIX=[
+ {t:'Σήμα',q:'Ποιος αριθμός σήματος δόθηκε;',ex:'π.χ. «εκατό σαράντα πέντε»',f:[{k:'sima',l:'Σήμα',ph:'π.χ. 145',parse:v=>numify(v).replace(/\D/g,'')}]},
+ {t:'Ώρες',q:'Τι ώρα έγινε η κλήση και τι ώρα φτάσατε;',ex:'π.χ. «22 15» και «22 20»',f:[{k:'klisi',l:'Ώρα κλήσης',ph:'π.χ. 22:15',parse:tm},{k:'afixi',l:'Ώρα άφιξης',ph:'π.χ. 22:20',parse:tm}]},
+ {t:'Τύπος συμβάντος',q:'Τι τύπος συμβάντος είναι; Πείτε ή πατήστε.',ex:'κλήση · αναζήτηση · συνδρομή · ειδική · μεταφορά · αυτενέργεια',f:[{k:'typos',l:'Τύπος',chips:TYL.map((t,j)=>[String(j+1),t]),parse:v=>{const x=TY.findIndex(s=>N(v).includes(s));return x>=0?String(x+1):''}}]},
+ {t:'Τόπος',q:'Πού πήγατε; Πείτε διεύθυνση, όροφο, κουδούνι.',ex:'π.χ. «Σοφούλη 57, όροφος δεύτερος, κουδούνι Παπαδόπουλος»',f:[{k:'dief',l:'Διεύθυνση',ph:'π.χ. Σοφούλη 57',list:'dl-streets',parse:v=>matchStreet(v)},{k:'orofos',l:'Όροφος',parse:v=>v.trim()},{k:'koudouni',l:'Κουδούνι',parse:v=>v.trim()}]},
+ {t:'Καλών & κατάστημα',q:'Ποιος κάλεσε; Τηλέφωνο καλούντος, κατάστημα αν είναι.',ex:'π.χ. «δεν αναμένει, τηλέφωνο 6971234567, κατάστημα Σκλαβενίτης»',f:[{k:'kalon',l:'Καλών',chips:KL.map((t,j)=>[String(j+1),t]),parse:v=>{const n=N(v);return /δεν αναμ/.test(n)?'2':/αναμ/.test(n)?'1':/αρνει/.test(n)?'3':'4'}},{k:'tilk',l:'Τηλ. καλούντος',ph:'π.χ. 6971234567',parse:ph},{k:'katastima',l:'Κατάστημα',ph:'π.χ. Σκλαβενίτης',list:'dl-shops',parse:v=>matchShop(v).name}]},
+ {t:'Περιγραφή',q:'Τι σας ανέφεραν / τι συμβαίνει; Μιλήστε ελεύθερα.',ex:'',free:'perigrafi'},
+ {t:'Ενέργειες',q:'Τι κάνατε και τι αποτέλεσμα; Μιλήστε ελεύθερα.',ex:'',free:'energeies'}
+];
+let gMsg='';
+function gBuild(){
+ const I=S.inc[gS.i];
+ const st=G_FIX.slice();
+ I.persons.forEach((p,j)=>st.push({person:j,t:'Άτομο '+(j+1),q:'Πείτε με ετικέτες: επώνυμο, όνομα, πατρώνυμο, μητρώνυμο, ημερομηνία γέννησης, τόπος γέννησης, ταυτότητα, έκδοση, τηλέφωνο, διεύθυνση.',ex:'π.χ. «επώνυμο Παπαδόπουλος όνομα Γιώργος ημερομηνία γέννησης 12 3 1985 ταυτότητα αε 123456»'}));
+ I.vh.forEach((h,j)=>st.push({veh:j,t:'Όχημα '+(j+1),q:'Πείτε πινακίδα, μάρκα και χρώμα.',ex:'π.χ. «πινακίδα ιώτα νι έψιλον 4521 μάρκα τογιότα χρώμα λευκό»'}));
+ st.push({done:true,t:'Τέλος',q:'Έτοιμο. Ελέγξτε τι συμπληρώθηκε και πατήστε «Ολοκλήρωση».',ex:''});
+ gS.steps=st;
+}
+function gField(f){
+ const id='gf_'+f.k;
+ if(f.chips)return '<label>'+E(f.l)+'</label><div class="chips">'+f.chips.map(c=>'<button type="button" data-v="'+E(c[1])+'" onclick="gChip(\''+f.k+'\',this)">'+E(c[1])+'</button>').join('')+'</div><input id="'+id+'" data-g="'+f.k+'" autocomplete="off" '+(f.ph?'placeholder="'+E(f.ph)+'"':'')+'>';
+ return '<label>'+E(f.l)+'<input id="'+id+'" data-g="'+f.k+'" autocomplete="off" '+(f.list?'list="'+f.list+'" ':'')+(f.ph?'placeholder="'+E(f.ph)+'"':'')+'></label>';
+}
+function gChip(k,btn){const inp=$('#gd [data-g="'+k+'"]');if(!inp)return;inp.value=btn.dataset.v;const box=btn.parentNode;[...box.querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b===btn));}
+function gRender(){
+ const I=S.inc[gS.i],st=gS.steps[gS.step];
+ let body='';
+ if(st.done){
+  body='<div class="hint">Σήμα: '+(E(I.sima)||'—')+' · Κλήση: '+(E(I.klisi)||'—')+' · Άφιξη: '+(E(I.afixi)||'—')+' · Τύπος: '+(I.typos&&TYL[+I.typos-1]?E(TYL[+I.typos-1]):'—')+' · Διεύθυνση: '+(E(I.dief)||'—')+'</div>'+
+  '<p><button type="button" onclick="gAddPerson()">+ Άτομο</button> <button type="button" onclick="gAddVeh()">+ Όχημα</button> <button type="button" class="pri" onclick="gFinish()">Ολοκλήρωση</button></p>';
+ } else if(st.free){
+  body='<label>'+E(st.t)+'<textarea data-gfree="1" rows="5" autocomplete="off">'+E(I[st.free]||'')+'</textarea></label>';
+ } else if(st.person!=null){
+  const p=I.persons[st.person];
+  body='<div class="hint">Έχουν ήδη συμπληρωθεί: '+E([p.epon,p.onoma].filter(Boolean).join(' ')||'—')+'</div><label>Απάντηση (Gboard)<textarea data-gperson="1" rows="4" autocomplete="off" placeholder="π.χ. επώνυμο ... όνομα ..."></textarea></label>';
+ } else if(st.veh!=null){
+  const h=I.vh[st.veh];
+  body='<div class="hint">Τώρα: '+E([h.pl,h.mk,h.xr].filter(Boolean).join(' / ')||'—')+'</div><label>Απάντηση (Gboard)<textarea data-gveh="1" rows="3" autocomplete="off" placeholder="π.χ. πινακίδα ... μάρκα ... χρώμα ..."></textarea></label><label>Λοιπά<textarea data-gtx="1" rows="1" autocomplete="off">'+E(h.tx||'')+'</textarea></label>';
+ } else {
+  body=st.f.map(f=>gField(f)).join('');
+ }
+ $('#gd').innerHTML='<div class="box"><h2>Οδηγός Gboard — Συμβάν '+(gS.i+1)+' <button type="button" class="sm" onclick="gClose()">Κλείσιμο</button></h2>'+
+  '<div class="gstep">Βήμα '+(gS.step+1)+' από '+gS.steps.length+'</div>'+
+  (st.q?'<div class="guide"><b>'+E(st.t)+'</b><br>'+E(st.q)+(st.ex?'<div class="hint">'+E(st.ex)+'</div>':'')+'</div>':'')+
+  (gMsg?'<div class="hint"><b>'+E(gMsg)+'</b></div>':'')+
+  (st.done?'':'<div class="hint">Πατήστε το μικρόφωνο του <b>Gboard</b> στο πλαίσιο και πείτε την απάντηση.</div>')+body+
+  (st.done?'':'<p><button type="button" onclick="gPrev()">← Πίσω</button> <button type="button" onclick="gSkip()">Παράλειψη</button> <button type="button" class="pri" onclick="gNext()">Επόμενο →</button></p>')+'</div>';
+ const f=$('#gd textarea, #gd input');if(f&&!st.done)setTimeout(()=>{try{f.focus()}catch(e){}},60);
+}
+function applyPersonText(I,p,raw){
+ const r=segs(raw,GI,FREE,END);let n=0;
+ for(const kv of r.out){
+  const k=kv[0],v=kv[1];
+  if(k=='epon'){p.epon=nm(v);n++}
+  else if(k=='onoma'){p.onoma=nm(v);n++}
+  else if(k=='patr'){p.patr=nm(v);n++}
+  else if(k=='mitr'){p.mitr=nm(v);n++}
+  else if(k=='topos'){p.topos=nm(v);n++}
+  else if(k=='gen'){p.gen=dt(v);n++}
+  else if(k=='adt'){p.adt=idn(v);n++}
+  else if(k=='ekd'){p.ekd=v.trim();n++}
+  else if(k=='tel'){p.til=ph(v);n++}
+  else if(k=='dief'){p.dief=matchStreet(v);n++}
+  else if(k=='prosag'){p.prosag=true;n++}
+  else if(k=='syll'){p.syll=true;n++}
+ }
+ return n;
+}
+function applyVehText(h,raw){
+ const r=segs(raw,GI,FREE,END);let n=0;
+ for(const kv of r.out){
+  const k=kv[0],v=kv[1];
+  if(k=='pl'){h.pl=plt(v);n++}
+  else if(k=='mk'){h.mk=matchAliasObj(MARKES_OBJ,v,BR);n++}
+  else if(k=='xr'){h.xr=matchAliasObj(XROMATA_OBJ,v,CL);n++}
+ }
+ if(!n&&raw.trim()){h.tx=(h.tx?h.tx+' ':'')+raw.trim();n=1}
+ return n;
+}
+function gApply(st){
+ const I=S.inc[gS.i];let n=0,txt='';
+ if(st.free){const ta=$('#gd [data-gfree]');if(ta){txt=ta.value.trim();if(txt){I[st.free]=txt;n=1}}}
+ else if(st.person!=null){const ta=$('#gd [data-gperson]');if(ta){txt=ta.value.trim();if(txt)n=applyPersonText(I,I.persons[st.person],txt)}}
+ else if(st.veh!=null){
+  const ta=$('#gd [data-gveh]'),tx=$('#gd [data-gtx]'),h=I.vh[st.veh];
+  if(ta){txt=ta.value.trim();if(txt)n=applyVehText(h,txt)}
+  if(tx&&tx.value.trim()){h.tx=tx.value.trim();n=n||1}
+ } else if(st.f){
+  st.f.forEach(f=>{const el=$('#gd [data-g="'+f.k+'"]');if(!el)return;const v=(el.value||'').trim();if(!v)return;const x=f.parse?f.parse(v):v;if(x!==''&&x!=null){I[f.k]=x;n=1;txt=v}});
+ }
+ if(n)saveDraft();
+ return {n:n,txt:txt};
+}
+function gNext(){
+ const st=gS.steps[gS.step];
+ if(st.done){gFinish();return}
+ const r=gApply(st);
+ gMsg=(r.txt&&!r.n)?'Δεν αναγνωρίστηκε ετικέτα στην απάντηση — δοκιμάστε ξανά ή πατήστε «Παράλειψη».':'';
+ if(!(r.txt&&!r.n)&&gS.step<gS.steps.length-1)gS.step++;
+ gRender();
+}
+function gSkip(){gMsg='';if(gS.step<gS.steps.length-1)gS.step++;gRender()}
+function gPrev(){gMsg='';if(gS.step>0)gS.step--;gRender()}
+function gOpen(i){S.inc[i]=normInc(S.inc[i]||newInc());gS={i:i,step:0,steps:[]};gMsg='';gBuild();gRender();$('#gd').style.display='block';window.scrollTo(0,0)}
+function gClose(){$('#gd').style.display='none';gMsg='';rI();saveDraft()}
+function gFinish(){gClose()}
+function gAddPerson(){const I=S.inc[gS.i];I.persons.push(newP());gBuild();gS.step=gS.steps.findIndex(s=>s.person===I.persons.length-1);gRender()}
+function gAddVeh(){const I=S.inc[gS.i];I.vh.push(nv());gBuild();gS.step=gS.steps.findIndex(s=>s.veh===I.vh.length-1);gRender()}
+
+/* --- Σελιδοποίηση εντύπου (αποφυγή κοψίματος) --- */
+function repaginate(){
+ const sheet=$('#sheet');
+ const pages=[...sheet.querySelectorAll('.pg')];
+ if(!pages.length)return;
+ const PXMM=96/25.4,MAX=Math.floor(277*PXMM);
+ const meas=document.createElement('div');
+ meas.style.cssText='position:fixed;left:-99999px;top:0;width:210mm;padding:0;box-sizing:border-box;visibility:hidden;font:9.5pt/1.3 Arial,sans-serif;color:#000;background:#fff';
+ document.body.appendChild(meas);
+ const groups=pages.map(pg=>{
+  const hd=pg.querySelector('.hd');
+  const hdHTML=hd?hd.outerHTML:'';
+  const sp=hd&&hd.querySelector('span');
+  const contHdHTML=sp?'<div class="hd"><span>'+E(sp.textContent)+' (συνέχεια)</span></div>':'';
+  const units=[];
+  [...pg.children].forEach(ch=>{
+   if(ch===hd)return;
+   if(ch.classList.contains('bx')){
+    meas.innerHTML='';meas.appendChild(ch.cloneNode(true));
+    if(meas.scrollHeight>MAX){
+     const kids=[...ch.children];
+     const bar=kids.length&&kids[0].classList.contains('bar')?kids[0]:null;
+     const rest=kids.filter(x=>x!==bar);
+     const barTxt=bar?bar.textContent.trim():'ΣΥΜΒΑΝ';
+     const mk=t=>{const d=document.createElement('div');d.className='bar';d.textContent=t;return d};
+     let cur=document.createElement('div');cur.className='bx';
+     if(bar)cur.appendChild(bar.cloneNode(true));
+     let hasBar=!!bar;
+     rest.forEach(x=>{
+      const t=cur.cloneNode(true);t.appendChild(x.cloneNode(true));
+      meas.innerHTML='';meas.appendChild(t);
+      if(meas.scrollHeight>MAX&&cur.children.length>=(hasBar?2:1)){
+       units.push(cur);
+       cur=document.createElement('div');cur.className='bx';
+       cur.appendChild(mk(barTxt+' (συνέχεια)'));hasBar=true;
+       cur.appendChild(x.cloneNode(true));
+      }else cur.appendChild(x.cloneNode(true));
+     });
+     if(cur.children.length)units.push(cur);
+     return;
+    }
+   }
+   units.push(ch);
+  });
+  return {hdHTML:hdHTML,contHdHTML:contHdHTML,units:units};
+ });
+ const out=[];
+ groups.forEach(g=>{
+  let curHTML=g.hdHTML,has=false;
+  const fits=html=>{meas.innerHTML=html;return meas.scrollHeight<=MAX};
+  g.units.forEach(u=>{
+   const uHTML=u.outerHTML;
+   if(!has||fits(curHTML+uHTML)){curHTML+=uHTML;has=true}
+   else{out.push('<div class="pg">'+curHTML+'</div>');curHTML=g.contHdHTML+uHTML;has=true}
+  });
+  if(has)out.push('<div class="pg">'+curHTML+'</div>');
+ });
+ meas.remove();
+ sheet.innerHTML=out.join('');
+ const pgs=[...sheet.querySelectorAll('.pg')];
+ pgs.forEach((pg,i)=>{const d=document.createElement('div');d.className='pn';d.textContent='Σελίδα '+(i+1)+' από '+pgs.length;pg.appendChild(d)});
+}
+function ensureSheet(){if(!document.querySelector('#sheet .pg')){$('#sheet').innerHTML=sheet();repaginate()}}
+
+/* --- Ενημέρωση εφαρμογής (Service Worker) --- */
+function swShow(){const b=$('#swbar');if(b)b.classList.add('on')}
+function swUpdate(){const reg=window.__swReg;if(reg&&reg.waiting){try{reg.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){return}}location.reload()}
+
 /* --- Παράγωγα & Σύνοψη --- */
-const P2=I=>[I.p1,I.p2].filter(p=>p.epon||p.onoma);
+const P2=I=>(I.persons||[]).filter(p=>p.epon||p.onoma);
 const R=()=>({
  p:S.inc.flatMap((I,i)=>P2(I).map(p=>({ora:I.afixi,sym:i+1,on:(p.epon+' '+p.onoma).trim(),adt:p.adt,st:[p.patr&&'του '+p.patr,p.gen].filter(Boolean).join(', '),top:I.dief,apo:p.syll?'Σύλληψη':p.prosag?'Προσαγωγή':''}))).concat(S.ck.p),
  v:S.inc.flatMap((I,i)=>veh(I).map(t=>({ora:I.afixi,sym:i+1,ar:t}))).concat(S.ck.v),
  k:S.inc.map((I,i)=>I.katastima&&{ora:I.afixi,sym:i+1,ep:I.katastima,eid:I.dief}).filter(Boolean).concat(S.ck.k)});
-const auto=()=>{const r=R(),P=S.inc.flatMap(I=>[I.p1,I.p2]);return{klis:S.inc.filter(I=>I.typos=='1').length,akyr:0,ep:r.p.length,ev:r.v.length,ek:r.k.length,kok:S.inc.reduce((a,I)=>a+I.viol.length,0),zoon:0,antik:0,loipes:0,prosag:P.filter(p=>p.prosag).length,syll:P.filter(p=>p.syll).length,afeth:0,dikog:0}};
+const auto=()=>{const r=R(),P=S.inc.flatMap(I=>I.persons||[]);return{klis:S.inc.filter(I=>I.typos=='1').length,akyr:0,ep:r.p.length,ev:r.v.length,ek:r.k.length,kok:S.inc.reduce((a,I)=>a+I.viol.length,0),zoon:0,antik:0,loipes:0,prosag:P.filter(p=>p.prosag).length,syll:P.filter(p=>p.syll).length,afeth:0,dikog:0}};
 const val=k=>{const s=S.sum[k];return(s===undefined||s==='')?auto()[k]:+s};
 const totP=()=>val('kok')+val('zoon')+val('antik')+val('loipes'),totE=()=>val('ep')+val('ev')+val('ek');
 
@@ -466,7 +771,7 @@ function rH(){
   return '<button type="button" class="'+on+'" onclick="setSector(\''+E(sec.label).replace(/'/g,"\\'")+'\')">'+E(sec.label)+'</button>';
  }).join('');
  $('#t0').innerHTML='<div class="box"><h2>1. Ωράριο &amp; Τομέας <span class="badge-fixed">Εποχούμενη Περιπολία</span></h2>'+
- '<div class="guide"><b>Οδηγός:</b> (1) Συμπληρώστε ημερομηνία, ωράριο (8ωρο ή χειροκίνητο), τομέα και πλήρωμα. (2) Στα <b>Συμβάντα</b> υπαγορεύστε με <b>Gboard</b> λέγοντας ετικέτες (π.χ. <i>σήμα, άφιξη, οδός, περιγραφή, ενέργειες, άτομο ένα, επώνυμο</i>). (3) Πατήστε <b>Εκτύπωση / PDF</b> για προβολή και άμεση αποστολή PDF στο <b>'+SERVICE_EMAIL+'</b>.</div>'+
+ '<div class="guide"><b>Οδηγός:</b> (1) Συμπληρώστε ημερομηνία, ωράριο (8ωρο ή χειροκίνητο), τομέα και πλήρωμα. (2) Στα <b>Συμβάντα</b> υπαγορεύστε με <b>Gboard</b> λέγοντας ετικέτες (π.χ. <i>σήμα, άφιξη, οδός, περιγραφή, ενέργειες, άτομο ένα, επώνυμο</i>) ή πατήστε <b>Οδηγός Gboard (βήμα-βήμα)</b>. (3) Πατήστε <b>Εκτύπωση / PDF</b> για προβολή και άμεση αποστολή PDF στο <b>'+SERVICE_EMAIL+'</b>.</div>'+
  '<div class="chips">'+shiftBtns+'</div>'+
  '<div class="hint">Διάρκεια: <b>'+E(shiftDurationInfo())+'</b></div>'+
  '<div class="g3">'+IN('h.date','Ημερομηνία')+IN('h.from','Ώρα από (24ωρη)')+IN('h.to','Έως (24ωρη)')+'</div>'+
@@ -480,19 +785,24 @@ function rH(){
  }).join('')+'</div>';
 }
 
-const KW=['σήμα','άφιξη','οδός','όροφος','κουδούνι','τηλέφωνο','καλών','όχημα','πινακίδα','μάρκα','χρώμα','κατάστημα','περιγραφή','ενέργειες','πρότυπο','παράβαση','άτομο ένα','άτομο δύο','επώνυμο','όνομα','πατρώνυμο','μητρώνυμο','ημερομηνία γέννησης','τόπος γέννησης','ταυτότητα','έκδοση','κατοικία','προσαγωγή','σύλληψη'];
-function personF(i,k){const q='inc.'+i+'.p'+k+'.';return'<div class="row-item"><b>Άτομο '+k+'</b> '+CBX(q+'prosag','Προσαγωγή')+CBX(q+'syll','Σύλληψη')+'<div class="g2">'+IN(q+'epon','Επώνυμο')+IN(q+'onoma','Όνομα')+IN(q+'patr','Πατρώνυμο')+IN(q+'mitr','Μητρώνυμο')+IN(q+'gen','Ημ. γέννησης')+IN(q+'topos','Τόπος γέννησης')+IN(q+'adt','ΑΔΤ / Διαβατήριο')+IN(q+'ekd','Έκδοση')+IN(q+'til','Τηλέφωνο','inputmode="tel"')+'</div>'+IN(q+'dief','Διεύθυνση κατοικίας','list="dl-streets"')+'</div>'}
+const KW=['σήμα','άφιξη','οδός','όροφος','κουδούνι','τηλέφωνο','καλών','όχημα','πινακίδα','μάρκα','χρώμα','κατάστημα','περιγραφή','ενέργειες','πρότυπο','παράβαση','άτομο ένα','άτομο δύο','άτομο τρία','επώνυμο','όνομα','πατρώνυμο','μητρώνυμο','ημερομηνία γέννησης','τόπος γέννησης','ταυτότητα','έκδοση','κατοικία','προσαγωγή','σύλληψη'];
+function personF(i,j){
+ const q='inc.'+i+'.persons.'+j+'.';
+ return '<div class="row-item"><b>Άτομο '+(j+1)+'</b> <button type="button" class="sm" onclick="delPerson('+i+','+j+')">Αφαίρεση</button> '+CBX(q+'prosag','Προσαγωγή')+CBX(q+'syll','Σύλληψη')+'<div class="g2">'+IN(q+'epon','Επώνυμο')+IN(q+'onoma','Όνομα')+IN(q+'patr','Πατρώνυμο')+IN(q+'mitr','Μητρώνυμο')+IN(q+'gen','Ημ. γέννησης')+IN(q+'topos','Τόπος γέννησης')+IN(q+'adt','ΑΔΤ / Διαβατήριο')+IN(q+'ekd','Έκδοση')+IN(q+'til','Τηλέφωνο','inputmode="tel"')+'</div>'+IN(q+'dief','Διεύθυνση κατοικίας','list="dl-streets"')+'</div>';
+}
+function addPerson(i){normInc(S.inc[i]);S.inc[i].persons.push(newP());saveDraft();rI()}
+function delPerson(i,j){if(S.inc[i].persons.length<=1){alert('Κρατήστε τουλάχιστον ένα άτομο.');return}if(confirm('Αφαίρεση ατόμου '+(j+1)+';')){S.inc[i].persons.splice(j,1);saveDraft();rI()}}
 
 function rI(){
  $('#incs').innerHTML=S.inc.map((I,i)=>{const q='inc.'+i+'.';return'<div class="box"><h2>Συμβάν '+(i+1)+'<button type="button" class="sm" onclick="delInc('+i+')">Διαγραφή</button></h2>'+
- '<div class="hint">Πατήστε το μικρόφωνο του <b>Gboard</b> στο πλαίσιο και υπαγορεύστε με ετικέτες (ένα σήμα ανά συμβάν):</div>'+
+ '<div class="hint">Πατήστε το μικρόφωνο του <b>Gboard</b> στο πλαίσιο και υπαγορεύστε με ετικέτες (ένα σήμα ανά συμβάν). <b>Η εφαρμογή δεν καταγράφει ήχο</b>· ανάλογα με τη συσκευή, το Gboard μπορεί να στέλνει τον ήχο στην Google — για πλήρη offline χρειάζεται offline πληκτρολόγιο.</div>'+
  '<textarea class="gb" id="d'+i+'" data-p="'+q+'raw" autocomplete="off" placeholder="π.χ. σήμα 145 άφιξη 22 20 οδός Σοφούλη 57 περιγραφή ... ενέργειες ... άτομο ένα επώνυμο ...">'+E(I.raw)+'</textarea>'+
  '<div class="chips">'+KW.map(w=>'<button type="button" onclick="ins('+i+',\''+w+'\')">'+w+'</button>').join('')+'</div>'+
- '<button type="button" class="pri" onclick="parseInc('+i+')">Ανάλυση</button> <button type="button" class="sm" onclick="S.inc['+i+'].raw=\'\';rI()">Καθαρισμός</button>'+(I.msg?'<div class="hint">'+E(I.msg)+'</div>':'')+
- '<details '+(I.msg?'open':'')+'><summary>Πεδία συμβάντος</summary><div class="g2">'+IN(q+'sima','Σήμα')+SE(q+'typos','Τύπος',TYL.map((t,j)=>[String(j+1),(j+1)+' '+t]))+IN(q+'klisi','Ώρα κλήσης')+IN(q+'afixi','Ώρα άφιξης')+IN(q+'dief','Διεύθυνση','list="dl-streets"')+IN(q+'orofos','Όροφος')+IN(q+'koudouni','Κουδούνι')+IN(q+'tilk','Τηλ. καλούντος','inputmode="tel"')+'</div>'+SE(q+'kalon','Καλών',[['','-']].concat(KL.map((t,j)=>[String(j+1),t])))+vhUI(i)+IN(q+'katastima','Κατάστημα','list="dl-shops" onchange="onShopPick('+i+',this.value)"')+TA(q+'perigrafi','Περιγραφή')+TA(q+'energeies','Ενέργειες & αποτέλεσμα',4)+'<p><button type="button" class="sm" onclick="tg('+i+')">Ύφος: '+(I.mode=='formal'?'επίσημο':'ωμό')+'</button></p>'+fp(I)+
+ '<button type="button" class="pri" onclick="parseInc('+i+')">Ανάλυση</button> <button type="button" class="pri" onclick="gOpen('+i+')">Οδηγός Gboard (βήμα-βήμα)</button> <button type="button" class="sm" onclick="S.inc['+i+'].raw=\'\';rI();saveDraft()">Καθαρισμός</button>'+(I.msg?'<div class="hint">'+E(I.msg)+'</div>':'')+
+ '<details '+(I.msg?'open':'')+'><summary>Πεδία συμβάντος</summary><div class="g2">'+IN(q+'sima','Σήμα')+SE(q+'typos','Τύπος',[['','—']].concat(TYL.map((t,j)=>[String(j+1),(j+1)+' '+t])))+IN(q+'klisi','Ώρα κλήσης')+IN(q+'afixi','Ώρα άφιξης')+IN(q+'dief','Διεύθυνση','list="dl-streets"')+IN(q+'orofos','Όροφος')+IN(q+'koudouni','Κουδούνι')+IN(q+'tilk','Τηλ. καλούντος','inputmode="tel"')+'</div>'+SE(q+'kalon','Καλών',[['','-']].concat(KL.map((t,j)=>[String(j+1),t])))+vhUI(i)+IN(q+'katastima','Κατάστημα','list="dl-shops" onchange="onShopPick('+i+',this.value)"')+TA(q+'perigrafi','Περιγραφή')+TA(q+'energeies','Ενέργειες & αποτέλεσμα',4)+'<p><button type="button" class="sm" onclick="tg('+i+')">Ύφος: '+(I.mode=='formal'?'επίσημο':'ωμό')+'</button></p>'+fp(I)+
  '<label>Έτοιμες διατυπώσεις</label><div class="chips">'+T.map((t,j)=>'<button type="button" onclick="tp('+i+','+j+')">'+t.l+'</button>').join('')+'</div>'+
- '<label>Παραβάσεις ΚΟΚ</label><div class="chips">'+V.map((t,j)=>'<button type="button" class="'+(I.viol.includes(j)?'on':'')+'" onclick="vt('+i+','+j+')">'+t.l+'</button>').join('')+'</div>'+
- personF(i,1)+personF(i,2)+'</details></div>'}).join('');
+ '<label>Παραβάσεις ΚΟΚ</label><div class="chips">'+V.map((t,j)=>'<button type="button" class="'+(I.viol.includes(j)?'on':'')+'" onclick="vt('+i+','+j+')">'+t.l+'</button>').join('')+'</div>'+'<div class="hint"><b>Προς επιβεβαίωση:</b> τα άρθρα/ποσά ΚΟΚ είναι πληροφοριακά (ν. 5209/2025 · τροποπ. 23/12/2026) — στο έντυπο τυπώνεται μόνο το είδος της παράβασης.</div>'+
+ I.persons.map((p,j)=>personF(i,j)).join('')+'<p><button type="button" class="sm" onclick="addPerson('+i+')">+ Άτομο</button></p></details></div>'}).join('');
 }
 function onShopPick(i,val){
  const ms=matchShop(val);
@@ -518,7 +828,7 @@ function rC(){
 }
 function rS(){
  const F=(k,l)=>'<label>'+l+'<input type="number" min="0" data-p="sum.'+k+'" value="'+val(k)+'"></label>';
- $('#t3').innerHTML='<div class="box"><h2>Σύνοψη υπηρεσίας</h2><div class="g2">'+F('klis','Κλήσεις')+F('akyr','Ακυρωθείσες')+F('ep','Έλεγχοι: πρόσωπα')+F('ev','Έλεγχοι: οχήματα')+F('ek','Έλεγχοι: καταστήματα')+F('kok','Παραβάσεις ΚΟΚ')+F('zoon','Ν. ζώων')+F('antik','Αντικαπνιστικός')+F('loipes','Λοιπές')+F('prosag','Προσαγωγές')+F('syll','Συλλήψεις')+F('afeth','Αφέθηκαν')+F('dikog','Δικογραφίες')+'</div><p><b>Παραβάσεις: '+totP()+' · Έλεγχοι: '+totE()+'</b></p></div><div class="box">'+TA('obs','Παρατήρηση')+TA('free','Ελεύθερο κείμενο / συμπληρωματικές εντολές / προσαγωγές',5)+'</div><div class="box"><h2>Λεξικό επίσημης μορφής</h2>'+TA('lexTxt','',6)+'</div>';
+ $('#t3').innerHTML='<div class="box"><h2>Σύνοψη υπηρεσίας</h2><div class="g2">'+F('klis','Κλήσεις')+F('akyr','Ακυρωθείσες')+F('ep','Έλεγχοι: πρόσωπα')+F('ev','Έλεγχοι: οχήματα')+F('ek','Έλεγχοι: καταστήματα')+F('kok','Παραβάσεις ΚΟΚ')+F('zoon','Ν. ζώων')+F('antik','Αντικαπνιστικός')+F('loipes','Λοιπές')+F('prosag','Προσαγωγές')+F('syll','Συλλήψεις')+F('afeth','Αφέθηκαν')+F('dikog','Δικογραφίες')+'</div><p><b>Παραβάσεις: '+totP()+' · Έλεγχοι: '+totE()+'</b></p></div><div class="box">'+TA('obs','Παρατήρηση')+TA('free','Ελεύθερο κείμενο / συμπληρωματικές εντολές / προσαγωγές',5)+'</div><div class="box"><h2>Λεξικό επίσημης μορφής</h2>'+TA('lexTxt','',6)+'</div>'+kokInfoBox();
 }
 
 /* --- Έντυπο (Αποκλειστικά Εποχούμενη Περιπολία, χωρίς Βάρδια / Αρ. Αναφοράς / Αρ. Περιπολικού) --- */
@@ -530,8 +840,8 @@ const incH=(I,i)=>{
  const mid=[I.orofos&&f('ΟΡΟΦΟΣ',I.orofos),I.koudouni&&f('ΚΟΥΔΟΥΝΙ',I.koudouni,2),I.tilk&&f('ΚΑΛΩΝ ΤΗΛ.',I.tilk,2)].filter(Boolean).join('');
  const kal=I.kalon?'<div class="f" style="flex:2"><i>ΚΑΛΩΝ</i>'+KL.map((t,j)=>cb(I.kalon==j+1,t)).join('')+'</div>':'';
  const extra=kal+vs.map((t,j)=>f('ΟΧΗΜΑ'+(vs.length>1?' '+(j+1):''),t,2)).join('')+(I.katastima?f('ΚΑΤΑΣΤΗΜΑ',I.katastima,2):'');
- const ps=per(I.p1,1)+per(I.p2,2);
- return'<div class="bx"><div class="bar">ΣΥΜΒΑΝ Α/Α '+(i+1)+'</div><div class="r">'+f('ΣΗΜΑ',I.sima,2)+f('ΩΡΑ ΚΛΗΣΗΣ',I.klisi)+f('ΩΡΑ ΑΦΙΞΗΣ',I.afixi)+'<div class="f" style="flex:4"><i>ΤΥΠΟΣ</i>'+TYL.map((t,j)=>cb(I.typos==j+1,(j+1)+' '+t)).join('')+'</div></div><div class="r">'+f('ΔΙΕΥΘΥΝΣΗ',I.dief,3)+mid+'</div>'+(extra?'<div class="r">'+extra+'</div>':'')+f('ΠΕΡΙΓΡΑΦΗ ΚΛΗΣΗΣ',txt(I,'perigrafi'))+'<div class="f"><i>ΕΝΕΡΓΕΙΕΣ &amp; ΑΠΟΤΕΛΕΣΜΑ</i>'+E(txt(I,'energeies'))+I.viol.map(j=>V[j]?'<br>Παράβαση: '+E(V[j].l)+' — '+E(V[j].x):'').join('')+'</div>'+(ps?'<div class="r">'+ps+'</div>':'')+'</div>'};
+ const ps=(I.persons||[]).map((p,j)=>per(p,j+1)).join('');
+ return'<div class="bx"><div class="bar">ΣΥΜΒΑΝ Α/Α '+(i+1)+'</div><div class="r">'+f('ΣΗΜΑ',I.sima,2)+f('ΩΡΑ ΚΛΗΣΗΣ',I.klisi)+f('ΩΡΑ ΑΦΙΞΗΣ',I.afixi)+'<div class="f" style="flex:4"><i>ΤΥΠΟΣ</i>'+TYL.map((t,j)=>cb(I.typos==j+1,(j+1)+' '+t)).join('')+'</div></div><div class="r">'+f('ΔΙΕΥΘΥΝΣΗ',I.dief,3)+mid+'</div>'+(extra?'<div class="r">'+extra+'</div>':'')+f('ΠΕΡΙΓΡΑΦΗ ΚΛΗΣΗΣ',txt(I,'perigrafi'))+'<div class="f"><i>ΕΝΕΡΓΕΙΕΣ &amp; ΑΠΟΤΕΛΕΣΜΑ</i>'+E(txt(I,'energeies'))+I.viol.map(j=>V[j]?'<br>Παράβαση: '+E(V[j].l)+(V[j].v?' — '+E(V[j].x):' (ποσό/άρθρο προς επιβεβαίωση)'):'').join('')+'</div>'+(ps?'<div class="r">'+ps+'</div>':'')+'</div>'};
 const tb=(t,cols,rs,min)=>'<div class="bar">'+t+'</div><table><tr><th>Α/Α</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr>'+Array.from({length:Math.max(min,rs.length)},(_,i)=>'<tr><td>'+(i+1)+'</td>'+cols.map(c=>'<td>'+E((rs[i]||{})[c[1]])+'</td>').join('')+'</tr>').join('')+'</table>';
 
 function sheet(){
@@ -545,7 +855,7 @@ function sheet(){
  const p2='<div class="pg"><div class="hd"><span>ΦΥΛΛΟ ΕΛΕΓΧΩΝ ΕΠΟΧΟΥΜΕΝΗΣ ΠΕΡΙΠΟΛΙΑΣ</span></div><div class="r">'+f('ΗΜΕΡΟΜΗΝΙΑ',h.date)+f('ΩΡΕΣ',hrs)+f('ΤΟΜΕΑΣ',h.tom,2)+'</div>'+
  (r.p.length?tb('Α. ΕΛΕΓΧΟΙ ΑΤΟΜΩΝ',CP,r.p,0):'')+(r.v.length?tb('Β. ΕΛΕΓΧΟΙ ΟΧΗΜΑΤΩΝ',CV,r.v,0):'')+(r.k.length?tb('Γ. ΕΛΕΓΧΟΙ ΚΑΤΑΣΤΗΜΑΤΩΝ',CK,r.k,0):'')+
  '<div class="bar">Δ. ΣΥΝΟΨΗ ΥΠΗΡΕΣΙΑΣ</div><table><tr>'+sm.map(x=>'<th>'+x[0]+'</th>').join('')+'<th>ΣΥΝΟΛΟ ΠΑΡΑΒ.</th><th>ΣΥΝΟΛΟ ΕΛΕΓΧΩΝ</th></tr><tr>'+sm.map(x=>'<td>'+val(x[1])+'</td>').join('')+'<td>'+totP()+'</td><td>'+totE()+'</td></tr></table>'+
- f('ΠΑΡΑΤΗΡΗΣΗ',S.obs)+f('Ε. ΕΛΕΥΘΕΡΟ ΚΕΙΜΕΝΟ / ΣΥΜΠΛΗΡΩΜΑΤΙΚΕΣ ΕΝΤΟΛΕΣ / ΠΡΟΣΑΓΩΓΕΣ',S.free)+
+ (S.inc.some(I=>I.viol.length)?f('ΝΟΜΙΚΗ ΣΗΜΕΙΩΣΗ (ΚΟΚ)','Τα ποσά/άρθρα των παραβάσεων είναι πληροφοριακά και δεν τυπώνονται ως βέβαια — ισχύει ο ν. 5209/2025 όπως τροποποιήθηκε (ΦΕΚ 23/12/2026). Έλεγχος εφαρμογής: 30/12/2026.'):'')+f('ΠΑΡΑΤΗΡΗΣΗ',S.obs)+f('Ε. ΕΛΕΥΘΕΡΟ ΚΕΙΜΕΝΟ / ΣΥΜΠΛΗΡΩΜΑΤΙΚΕΣ ΕΝΤΟΛΕΣ / ΠΡΟΣΑΓΩΓΕΣ',S.free)+
  '<p><b>Ο ΕΠΙΚΕΦΑΛΗΣ</b> ('+E([lead.vath,lead.am&&'Α.Μ. '+lead.am,lead.onoma].filter(Boolean).join(' — '))+')</p><p>ΥΠΟΓΡΑΦΗ: ________________________ &nbsp; ΗΜΕΡΟΜΗΝΙΑ / ΩΡΑ ΥΠΟΒΟΛΗΣ: ________________________</p></div>';
  return p1+p2;
 }
@@ -601,17 +911,20 @@ function buildPdfFromJpegs(pages){
 }
 
 async function renderSheetToPdfBlob(){
+ ensureSheet();
  const pgEls=[...document.querySelectorAll('#sheet .pg')];
  const cssRules=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
  const pages=[];
- const W=1240,H=1754; // A4 @ 150 DPI
+ const _dpi=(navigator.deviceMemory&&navigator.deviceMemory<4)?150:300;
+ const W=Math.round(210/25.4*_dpi),H=Math.round(297/25.4*_dpi); // A4 @ 150/300 DPI
  for(const el of pgEls){
   const clone=el.cloneNode(true);
   clone.style.width='210mm';
   clone.style.minHeight='297mm';
   clone.style.margin='0';
   clone.style.background='#fff';
-  const htmlStr='<div xmlns="http://www.w3.org/1999/xhtml"><style>'+cssRules+' body,#sheet{zoom:1!important;background:#fff!important;margin:0;padding:0}</style>'+clone.outerHTML+'</div>';
+  const A4W=210/25.4*96,ks=W/A4W;
+  const htmlStr='<div xmlns="http://www.w3.org/1999/xhtml"><style>'+cssRules+' body,#sheet{zoom:1!important;background:#fff!important;margin:0;padding:0}</style><div style="width:'+A4W.toFixed(2)+'px;transform:scale('+ks.toFixed(5)+');transform-origin:0 0">'+clone.outerHTML+'</div></div>';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%">'+htmlStr+'</foreignObject></svg>';
   const svgBlob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
   const url=URL.createObjectURL(svgBlob);
@@ -654,6 +967,7 @@ async function sendPdfEmail(){
   'Επισυνάπτεται η Αναφορά Εποχούμενης Περιπολίας σε μορφή PDF.';
 
  try{
+  ensureSheet();
   const pdfBlob=await renderSheetToPdfBlob();
   const pdfFile=new File([pdfBlob],fileName,{type:'application/pdf'});
 
@@ -685,8 +999,10 @@ function wipe(){
  if(confirm('Σβήσιμο όλων των δεδομένων συμβάντων & ελέγχων;')){
   S.inc=[newInc()];S.ck={p:[],v:[],k:[]};S.ckraw='';S.sum={};S.fl={};S.obs='';S.free='';
   Object.keys(VC).forEach(k=>delete VC[k]);
+  window.__draft=null;const _db=$('#draftbar');if(_db){_db.className='';_db.innerHTML=''}
+  try{localStorage.removeItem(DRAFT_KEY)}catch(e){}try{draftDel()}catch(e){}
   document.body.classList.remove('prev');
-  rI();tab(0);
+  rI();tab(0);saveDraft();
  }
 }
 
@@ -699,14 +1015,26 @@ function tab(i){
 $('#nav').innerHTML=TABS.map((t,i)=>'<button type="button" onclick="tab('+i+')">'+t+'</button>').join('')+'<button type="button" onclick="prev()">Εκτύπωση / PDF</button>';
 document.addEventListener('input',e=>{
  const t=e.target,p=t.dataset&&t.dataset.p;if(!p)return;
+ if(p.indexOf('inc.')===0){const I=S.inc[+p.split('.')[1]];if(I)normInc(I)}
  set(p,t.type=='checkbox'?t.checked:t.value);
- if(/^(h|crew)\./.test(p)){save();if(p.endsWith('.am')&&(t.value||'').length>=2)rH()}
+ if(/^(h|crew)\./.test(p))save();
  if(p=='lexTxt')try{localStorage.setItem('anaf.lex',S.lexTxt)}catch(e){}
+ saveDraft();
 });
 document.addEventListener('focusin',e=>{const t=e.target,p=t.dataset&&t.dataset.p;if(p&&S.fl[p]){delete S.fl[p];t.classList.remove('chk')}});
-window.addEventListener('beforeunload',e=>{if(S.inc.some(I=>I.raw||I.sima||I.p1.epon||I.p2.epon||I.dief)){e.preventDefault();e.returnValue=''}});
-document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.v;if(!k)return;const a=crit(),x=a.find(y=>y.k==k);if(x)VC[k]=t.checked?x.v:undefined;const b=$('#vgo');if(b)b.disabled=!vok(a)});
+document.addEventListener('change',e=>{
+ const t=e.target,p=t.dataset&&t.dataset.p;
+ if(p&&/^crew\.\d+\.am$/.test(p)){save();rH();return}
+ const k=t.dataset&&t.dataset.v;if(!k)return;const a=crit(),x=a.find(y=>y.k==k);if(x)VC[k]=t.checked?x.v:undefined;const b=$('#vgo');if(b)b.disabled=!vok(a);
+});
 
-initDatalists();rH();rI();tab(0);
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+initDatalists();normAll();rH();rI();tab(0);checkDraft();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  window.__swReg=reg;
+  if(reg.waiting)swShow();
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)swShow()})});
+  let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()});
+ }).catch(()=>{});
+}
 </script></body></html>
